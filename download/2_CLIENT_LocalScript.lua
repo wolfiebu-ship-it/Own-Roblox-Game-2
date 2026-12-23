@@ -1,10 +1,10 @@
 -- ================================================================
 -- ABWÄRTS – Hotel Morgenrot  ·  CLIENT-LocalScript
--- Version: 23.12. 14:34 #0d0cf6
+-- Version: 23.12. 14:47 #01a1c3
 -- Gehört nach:  StarterPlayer › StarterPlayerScripts  ›  LocalScript
 -- Den GANZEN Text hineinkopieren (alten Inhalt vorher löschen).
 -- ================================================================
-local __BUILD = "23.12. 14:34 #0d0cf6"
+local __BUILD = "23.12. 14:47 #01a1c3"
 
 -- Fehleranzeige auf dem Bildschirm (damit man Probleme ohne Output-Fenster sieht)
 local __REPORT
@@ -132,11 +132,13 @@ end
 task.spawn(function()
 	local RS = game:GetService("ReplicatedStorage")
 	local t0 = os.clock()
-	while RS:GetAttribute("AbwaertsBuild") == nil and os.clock() - t0 < 15 do
+	while RS:GetAttribute("AbwaertsBuild") == nil and os.clock() - t0 < 10 do
 		task.wait(0.5)
 	end
 	local serverBuild = RS:GetAttribute("AbwaertsBuild")
-	if serverBuild ~= __BUILD then
+	if serverBuild == nil then
+		__REPORT("Der SERVER-Code läuft nicht! Öffne das Script in ServerScriptService: oben muss 'SERVER-Script' stehen. Den genauen Fehler siehst du unter Ansicht › Ausgabe (Output).", true)
+	elseif serverBuild ~= __BUILD then
 		__REPORT("Server-Code (Version " .. tostring(serverBuild) .. ") und Client-Code (Version " .. __BUILD .. ") passen nicht zusammen! Bitte BEIDE Skripte neu kopieren.", true)
 	end
 end)
@@ -3255,7 +3257,10 @@ if RunService:IsServer() then
 		Remotes[name] = ev
 	end
 else
-	folder = ReplicatedStorage:WaitForChild("Remotes")
+	folder = ReplicatedStorage:WaitForChild("Remotes", 12)
+	if not folder then
+		error("Der SERVER-Code läuft nicht! Prüfe das Script in ServerScriptService: oben muss SERVER-Script stehen. Fehler siehst du unter Ansicht › Ausgabe.", 0)
+	end
 	for _, name in ipairs(NAMES) do
 		local ev = folder:WaitForChild(name, 15)
 		if not ev then

@@ -182,11 +182,13 @@ def build(kind):
 task.spawn(function()
 	local RS = game:GetService("ReplicatedStorage")
 	local t0 = os.clock()
-	while RS:GetAttribute("AbwaertsBuild") == nil and os.clock() - t0 < 15 do
+	while RS:GetAttribute("AbwaertsBuild") == nil and os.clock() - t0 < 10 do
 		task.wait(0.5)
 	end
 	local serverBuild = RS:GetAttribute("AbwaertsBuild")
-	if serverBuild ~= __BUILD then
+	if serverBuild == nil then
+		__REPORT("Der SERVER-Code läuft nicht! Öffne das Script in ServerScriptService: oben muss 'SERVER-Script' stehen. Den genauen Fehler siehst du unter Ansicht › Ausgabe (Output).", true)
+	elseif serverBuild ~= __BUILD then
 		__REPORT("Server-Code (Version " .. tostring(serverBuild) .. ") und Client-Code (Version " .. __BUILD .. ") passen nicht zusammen! Bitte BEIDE Skripte neu kopieren.", true)
 	end
 end)

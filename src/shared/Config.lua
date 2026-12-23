@@ -9,7 +9,8 @@ Config.HotelName = "HOTEL MORGENROT"
 -- Gruppe / Aufzug in der Lobby
 Config.MaxParty = 6 -- maximal 6 Spieler pro Aufzug
 Config.LobbyCountdown = 20 -- Sekunden, sobald jemand im Aufzug steht
-Config.FullCountdown = 5 -- Sekunden, wenn der Aufzug voll ist
+Config.FullCountdown = 3 -- Sekunden, wenn alle gewählten Spieler drin sind (oder "Starten")
+Config.ChooseTimeout = 25 -- so lange darf der Erste die Personenzahl wählen, sonst gilt 6
 Config.ElevatorRideTime = 9 -- Fahrtzeit zwischen den Etagen
 
 -- Spieler

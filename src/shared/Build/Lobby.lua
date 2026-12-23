@@ -277,16 +277,42 @@ end
 -- Schild mit Steuerung
 local function tutorialBoard(parent, cf)
 	local m = U.model(parent, "Anleitung")
-	local board = U.part(m, "Board", V(10, 7, 0.3), cf, Color3.fromRGB(28, 22, 18), "Wood")
-	U.part(m, "Frame", V(10.8, 7.8, 0.2), cf * C(0, 0, 0.1), LP.Trim, "Metal")
-	U.sign(
-		board,
-		Enum.NormalId.Front,
-		"HAUSORDNUNG\n\nShift: Rennen    C: Schleichen\nF: Taschenlampe    E: Benutzen\n\nFindet die Sicherungen.\nVersteckt euch in Schränken.\nSeht DIE PUPPE an. Seid leise beim LAUSCHER.\nWenn das Licht flackert: VERSTECKT EUCH.",
-		Color3.fromRGB(215, 196, 150),
-		Enum.Font.SpecialElite,
-		{ LightInfluence = 0.8, PixelsPerStud = 60 }
-	)
+	local board = U.part(m, "Board", V(11, 8.6, 0.3), cf, Color3.fromRGB(22, 16, 12), "Wood")
+	U.part(m, "Frame", V(11.6, 9.4, 0.2), cf * C(0, 0, 0.1), LP.Trim, "Metal")
+	-- eigene kleine Lampe, damit man die Tafel lesen kann
+	local lamp = U.part(m, "Lamp", V(4, 0.4, 0.8), cf * C(0, 4.9, -0.6), LP.Trim, "Metal", { CanCollide = false })
+	U.spotLight(lamp, LP.Light, 1.4, 12, 90, Enum.NormalId.Bottom)
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Front
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 70
+	gui.LightInfluence = 0
+	gui.Brightness = 1.2
+	gui.Parent = board
+	local function row(text, y, h, color, font)
+		local t = Instance.new("TextLabel")
+		t.BackgroundTransparency = 1
+		t.Position = UDim2.new(0.05, 0, y, 0)
+		t.Size = UDim2.new(0.9, 0, h, 0)
+		t.TextScaled = true
+		t.TextColor3 = color
+		t.Text = text
+		if Font and Font.fromEnum then
+			t.FontFace = Font.fromEnum(font)
+		end
+		t.Parent = gui
+	end
+	local gold = Color3.fromRGB(230, 190, 110)
+	local bone = Color3.fromRGB(235, 225, 200)
+	local red = Color3.fromRGB(255, 80, 60)
+	row("HAUSORDNUNG", 0.03, 0.12, gold, Enum.Font.Antique)
+	row("SHIFT  Rennen        C  Schleichen", 0.19, 0.08, bone, Enum.Font.SourceSansBold)
+	row("F  Taschenlampe        E  Benutzen", 0.28, 0.08, bone, Enum.Font.SourceSansBold)
+	row("Erledigt die Aufgaben: Sicherungen, Generator, Ventile.", 0.42, 0.07, bone, Enum.Font.SourceSans)
+	row("Versteckt euch in Schränken.", 0.51, 0.07, bone, Enum.Font.SourceSans)
+	row("DIE PUPPE: immer anschauen!", 0.62, 0.075, red, Enum.Font.SourceSansBold)
+	row("DER LAUSCHER: leise sein (C)!", 0.71, 0.075, red, Enum.Font.SourceSansBold)
+	row("LICHT FLACKERT: sofort verstecken!", 0.80, 0.075, red, Enum.Font.SourceSansBold)
 	return m
 end
 
@@ -459,7 +485,7 @@ function Lobby.build(parent, seed)
 	U.part(coffee, "Top", V(6, 0.4, 4), C(-33, 2, 1), LP.MarbleDark, "Marble")
 	U.part(coffee, "Base", V(4, 1.8, 2), C(-33, 0.9, 1), Palette.WoodDark, "Wood")
 	Props.papers(deco, C(-31, 0, 4), rng)
-	tutorialBoard(deco, C(-HX + 1.4, 9, -20) * CFrame.Angles(0, rad(90), 0) * CFrame.Angles(0, rad(180), 0))
+	tutorialBoard(deco, C(-HX + 1.4, 9.5, -0.8) * CFrame.Angles(0, rad(90), 0) * CFrame.Angles(0, rad(180), 0))
 
 	-- Pflanzen
 	for _, p in ipairs({ V(-46, 0, -36), V(46, 0, -36), V(-46, 0, 36), V(46, 0, 36), V(-10, 0, -36), V(10, 0, -36) }) do

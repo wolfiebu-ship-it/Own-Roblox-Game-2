@@ -23,6 +23,10 @@ Atmosphere.start(UI, Controls)
 MonsterAnimator.start()
 UI.setHUDVisible(false)
 UI.welcome()
+-- Start in der Lobby: Lobby-Stimmung und Sound sofort an
+if (player:GetAttribute("Phase") or "Lobby") == "Lobby" then
+	Atmosphere.setPhase("Lobby", {})
+end
 
 local members = {}
 local spectateIndex = 1
@@ -71,6 +75,11 @@ Remotes.State.OnClientEvent:Connect(function(s)
 	UI.setTeam(string.format("Lebend: %d / %d", s.alive or 0, s.total or 0))
 	UI.setDepart(s.depart)
 end)
+
+UI.onElevatorCmd = function(cmd, value)
+	Sounds.play("UIClick", workspace.CurrentCamera)
+	Remotes.ElevatorCmd:FireServer(cmd, value)
+end
 
 Remotes.ElevatorUI.OnClientEvent:Connect(function(data)
 	UI.elevator(data)

@@ -339,6 +339,7 @@ function Atmosphere.start(ui, controls)
 
 	local nextScare = os.clock() + 50
 	local nextThunder = os.clock() + 8
+	local nextLobbyNoise = os.clock() + 6
 	local fearSmooth = 0
 	RunService.RenderStepped:Connect(function(dt)
 		local t = os.clock()
@@ -383,6 +384,33 @@ function Atmosphere.start(ui, controls)
 				end
 				task.wait(0.6 + math.random() * 1.2)
 				Sounds.play("Thunder", workspace.CurrentCamera)
+			end)
+		end
+		-- unheimliche Geräusche irgendwo in der Lobby (Klopfen, Flüstern)
+		if phase == "Lobby" and t > nextLobbyNoise then
+			nextLobbyNoise = t + math.random(9, 22)
+			local cam = workspace.CurrentCamera
+			local holder = Instance.new("Part")
+			holder.Anchored = true
+			holder.CanCollide = false
+			holder.CanQuery = false
+			holder.Transparency = 1
+			local ang = math.random() * math.pi * 2
+			holder.Position = cam.CFrame.Position + Vector3.new(math.cos(ang) * 25, 2, math.sin(ang) * 25)
+			holder.Parent = workspace
+			local kind = ({ "Knock", "Whisper", "Knock", "DoorBang" })[math.random(1, 4)]
+			if kind == "Knock" then
+				task.spawn(function()
+					for _ = 1, math.random(2, 4) do
+						Sounds.play("Knock", holder, { 5, 120 })
+						task.wait(0.35 + math.random() * 0.2)
+					end
+				end)
+			else
+				Sounds.play(kind, holder, { 5, 120 })
+			end
+			task.delay(8, function()
+				holder:Destroy()
 			end)
 		end
 		local _ = currentFloor

@@ -182,20 +182,88 @@ function UI.init()
 	}, notes)
 	refs.notify = notes
 
-	-- Aufzug-Countdown
+	-- Aufzug: große Personenanzeige, Countdown und (für den Ersten) Auswahl
 	local ele = new("Frame", {
 		Name = "Elevator",
-		Size = UDim2.fromOffset(420, 120),
-		Position = UDim2.new(0.5, -210, 0, 40),
-		BackgroundColor3 = Color3.fromRGB(14, 10, 8),
-		BackgroundTransparency = 0.25,
+		Size = UDim2.fromOffset(460, 236),
+		Position = UDim2.new(0.5, -230, 0, 30),
+		BackgroundColor3 = Color3.fromRGB(16, 8, 6),
+		BackgroundTransparency = 0.15,
 		Visible = false,
 	}, gui)
-	new("UIStroke", { Color = Color3.fromRGB(160, 122, 58), Thickness = 2 }, ele)
-	new("UICorner", { CornerRadius = UDim.new(0, 6) }, ele)
-	refs.eleTitle = label(ele, { Size = UDim2.new(1, -20, 0, 34), Position = UDim2.fromOffset(10, 8), Font = Enum.Font.Antique, TextColor3 = Color3.fromRGB(220, 180, 100) })
-	refs.eleNames = label(ele, { Size = UDim2.new(1, -20, 0, 24), Position = UDim2.fromOffset(10, 48), TextColor3 = BONE })
-	refs.eleHint = label(ele, { Size = UDim2.new(1, -20, 0, 20), Position = UDim2.fromOffset(10, 86), TextColor3 = DIM, Text = "Verlasse den Aufzug, um auszusteigen." })
+	new("UIStroke", { Color = Color3.fromRGB(196, 140, 60), Thickness = 3 }, ele)
+	new("UICorner", { CornerRadius = UDim.new(0, 10) }, ele)
+	new("UIGradient", {
+		Color = ColorSequence.new(Color3.fromRGB(90, 16, 16), Color3.fromRGB(20, 6, 6)),
+		Rotation = 90,
+	}, ele)
+	label(ele, { Size = UDim2.new(1, -20, 0, 22), Position = UDim2.fromOffset(10, 6), Font = Enum.Font.Antique, TextColor3 = Color3.fromRGB(220, 170, 90), Text = "▼  AUFZUG NACH UNTEN  ▼" })
+	refs.eleCount = label(ele, {
+		Size = UDim2.new(0, 200, 0, 66),
+		Position = UDim2.fromOffset(14, 30),
+		Font = Enum.Font.Arcade,
+		TextColor3 = Color3.fromRGB(255, 200, 90),
+		TextStrokeTransparency = 0.3,
+		TextStrokeColor3 = Color3.fromRGB(140, 30, 0),
+		TextXAlignment = Enum.TextXAlignment.Left,
+	})
+	refs.eleTime = label(ele, {
+		Size = UDim2.new(0, 220, 0, 66),
+		Position = UDim2.new(1, -234, 0, 30),
+		Font = Enum.Font.Arcade,
+		TextColor3 = Color3.fromRGB(255, 90, 60),
+		TextStrokeTransparency = 0.3,
+		TextXAlignment = Enum.TextXAlignment.Right,
+	})
+	refs.eleNames = label(ele, { Size = UDim2.new(1, -20, 0, 22), Position = UDim2.fromOffset(10, 100), TextColor3 = BONE })
+	refs.eleTitle = label(ele, { Size = UDim2.new(1, -20, 0, 20), Position = UDim2.fromOffset(10, 126), TextColor3 = Color3.fromRGB(220, 180, 100) })
+	-- Knöpfe: Personenzahl 1–6 und STARTEN (nur für den Ersten im Aufzug)
+	local row = new("Frame", { Size = UDim2.new(1, -20, 0, 40), Position = UDim2.fromOffset(10, 150), BackgroundTransparency = 1 }, ele)
+	new("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		Padding = UDim.new(0, 8),
+	}, row)
+	refs.eleButtons = {}
+	for n = 1, 6 do
+		local b = new("TextButton", {
+			Name = "N" .. n,
+			Size = UDim2.fromOffset(52, 40),
+			BackgroundColor3 = Color3.fromRGB(40, 20, 14),
+			Text = tostring(n),
+			TextColor3 = Color3.fromRGB(255, 220, 160),
+			Font = Enum.Font.Arcade,
+			TextScaled = true,
+			AutoButtonColor = true,
+			LayoutOrder = n,
+		}, row)
+		new("UICorner", { CornerRadius = UDim.new(0, 6) }, b)
+		new("UIStroke", { Color = Color3.fromRGB(196, 140, 60), Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
+		b.MouseButton1Click:Connect(function()
+			if UI.onElevatorCmd then
+				UI.onElevatorCmd("capacity", n)
+			end
+		end)
+		refs.eleButtons[n] = b
+	end
+	refs.eleStart = new("TextButton", {
+		Name = "Start",
+		Size = UDim2.new(1, -20, 0, 34),
+		Position = UDim2.fromOffset(10, 196),
+		BackgroundColor3 = Color3.fromRGB(150, 24, 18),
+		Text = "▶  STARTEN",
+		TextColor3 = Color3.new(1, 1, 1),
+		Font = Enum.Font.Arcade,
+		TextScaled = true,
+	}, ele)
+	new("UICorner", { CornerRadius = UDim.new(0, 6) }, refs.eleStart)
+	new("UIStroke", { Color = Color3.fromRGB(255, 120, 80), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, refs.eleStart)
+	refs.eleStart.MouseButton1Click:Connect(function()
+		if UI.onElevatorCmd then
+			UI.onElevatorCmd("start")
+		end
+	end)
+	refs.eleRow = row
 	refs.ele = ele
 
 	-- Notiz
@@ -356,9 +424,31 @@ function UI.elevator(data)
 		return
 	end
 	refs.ele.Visible = true
-	refs.eleTitle.Text = string.format("AUFZUG  ·  %d / %d  ·  ABFAHRT IN %ds", data.count, data.max, data.seconds)
-	refs.eleNames.Text = table.concat(data.names, "  ·  ")
-	refs.eleTitle.TextColor3 = data.seconds <= 5 and Color3.fromRGB(255, 90, 70) or Color3.fromRGB(220, 180, 100)
+	local cap = data.capacity
+	refs.eleCount.Text = cap and string.format("%d / %d", data.count, cap) or string.format("%d / ?", data.count)
+	local full = cap and data.count >= cap
+	refs.eleCount.TextColor3 = full and Color3.fromRGB(120, 255, 140) or Color3.fromRGB(255, 200, 90)
+	if data.seconds then
+		refs.eleTime.Text = string.format("%02ds", data.seconds)
+		refs.eleTime.TextColor3 = data.seconds <= 5 and Color3.fromRGB(255, 70, 50) or Color3.fromRGB(255, 170, 90)
+	else
+		refs.eleTime.Text = "--"
+	end
+	refs.eleNames.Text = table.concat(data.names or {}, "  ·  ")
+	local host = data.isHost
+	refs.eleRow.Visible = host
+	refs.eleStart.Visible = host
+	refs.ele.Size = UDim2.fromOffset(460, host and 236 or 152)
+	if host then
+		refs.eleTitle.Text = cap and "Alle da? Dann drück STARTEN!" or "Wie viele Leute sollen mitfahren?"
+		for n, b in ipairs(refs.eleButtons) do
+			local chosen = cap == n
+			b.BackgroundColor3 = chosen and Color3.fromRGB(200, 140, 40) or Color3.fromRGB(40, 20, 14)
+			b.TextColor3 = chosen and Color3.fromRGB(20, 8, 4) or Color3.fromRGB(255, 220, 160)
+		end
+	else
+		refs.eleTitle.Text = cap and ("Warte auf die anderen ...  (Aussteigen: einfach rausgehen)") or (tostring(data.host) .. " wählt die Personenzahl ...")
+	end
 end
 
 function UI.showNote(title, text)

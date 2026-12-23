@@ -411,13 +411,14 @@ function Run:update(dt)
 		for _, p in ipairs(self.players) do
 			table.insert(members, p.UserId)
 		end
+		local okTasks, tasks = pcall(self.taskList, self)
 		for _, p in ipairs(self.players) do
 			Remotes.State:FireClient(p, {
 				floor = def and def.Id or "L",
 				name = def and def.Name or "",
 				fuses = self.fuses,
 				need = self.fusesNeeded,
-				tasks = self:taskList(),
+				tasks = okTasks and tasks or {},
 				members = members,
 				depart = self.departAt and math.max(0, math.ceil(self.departAt - os.clock())) or nil,
 				alive = #self:alivePlayers(),
@@ -475,10 +476,20 @@ function Run:insertFuses(player)
 end
 
 function Run:tasksDone()
+	if self.fusesNeeded == nil then
+		return false
+	end
 	return self.fuses >= self.fusesNeeded and self.generatorDone and self.valves >= self.valvesNeeded
 end
 
 function Run:taskList()
+	-- während der Fahrt gibt es noch keine Etage: leere Liste
+	if not self.layout or self.fusesNeeded == nil then
+		return {}
+	end
+	self.fuses = self.fuses or 0
+	self.valves = self.valves or 0
+	self.valvesNeeded = self.valvesNeeded or 0
 	local list = {
 		{ text = string.format("Sicherungen %d/%d", self.fuses, self.fusesNeeded), done = self.fuses >= self.fusesNeeded },
 	}

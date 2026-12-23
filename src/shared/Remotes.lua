@@ -11,6 +11,7 @@ local NAMES = {
 	"Phase", -- Server -> Client: "Lobby" | "Ride" | "Floor" | "Dead" | "Escaped" | "Failed"
 	"FlickerWarn", -- Server -> Client: Licht flackert (Das Flackern kommt)
 	"ElevatorUI", -- Server -> Client: Countdown im Lobby-Aufzug
+	"ElevatorCmd", -- Client -> Server: Personenzahl wählen / sofort starten
 	"Flashlight", -- Client -> Server: Taschenlampe an/aus
 	"Look", -- Client -> Server: Blickrichtung der Kamera (für Die Puppe)
 	"Hide", -- Server -> Client: im Schrank / wieder draußen

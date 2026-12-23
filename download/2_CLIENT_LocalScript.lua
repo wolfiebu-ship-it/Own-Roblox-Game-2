@@ -137,6 +137,56 @@ local U = require(script.Parent.Util)
 
 local Elevator = {}
 
+-- Anzeigetafel mit großer Zahl (z. B. "2 / 4") und kleiner Zeile (Countdown)
+function Elevator.makeBoard(part, big)
+	local gui = Instance.new("SurfaceGui")
+	gui.Name = "Board"
+	gui.Face = Enum.NormalId.Front
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 60
+	gui.LightInfluence = 0
+	gui.Brightness = 1.6
+	gui.Parent = part
+	local function lbl(name, pos, size, color, font)
+		local t = Instance.new("TextLabel")
+		t.Name = name
+		t.BackgroundTransparency = 1
+		t.Position = pos
+		t.Size = size
+		t.TextScaled = true
+		t.TextColor3 = color
+		t.TextStrokeTransparency = 0.3
+		t.TextStrokeColor3 = Color3.fromRGB(120, 20, 0)
+		t.Text = ""
+		if Font and Font.fromEnum then
+			t.FontFace = Font.fromEnum(font)
+		end
+		t.Parent = gui
+		return t
+	end
+	lbl("Top", UDim2.new(0.05, 0, 0.04, 0), UDim2.new(0.9, 0, 0.2, 0), Color3.fromRGB(200, 150, 80), Enum.Font.Antique).Text = "▼  ABWÄRTS  ▼"
+	lbl("Big", UDim2.new(0.05, 0, 0.24, 0), UDim2.new(0.9, 0, 0.5, 0), Color3.fromRGB(255, 196, 80), Enum.Font.Arcade).Text = big
+	lbl("Small", UDim2.new(0.05, 0, 0.74, 0), UDim2.new(0.9, 0, 0.22, 0), Color3.fromRGB(255, 90, 50), Enum.Font.Arcade)
+	return gui
+end
+
+-- Tafel beschriften (Server)
+function Elevator.setBoard(cab, big, small, color)
+	local d = cab:FindFirstChild("OuterDisplay")
+	local gui = d and d:FindFirstChild("Board")
+	if gui then
+		gui.Big.Text = big or ""
+		gui.Small.Text = small or ""
+		gui.Big.TextColor3 = color or Color3.fromRGB(255, 196, 80)
+	end
+	-- innen über der Tür: Countdown
+	local inner = cab:FindFirstChild("InnerDisplay")
+	local ig = inner and inner:FindFirstChildOfClass("SurfaceGui")
+	if ig and ig:FindFirstChild("Text") then
+		ig.Text.Text = small ~= nil and small ~= "" and small or (big or "")
+	end
+end
+
 local V = Vector3.new
 local C = CFrame.new
 local rad = math.rad
@@ -233,21 +283,26 @@ function Elevator.build(parent, cf, name, opts)
 	U.sign(cap, Enum.NormalId.Back, "MAX. " .. Config.MaxParty .. " PERSONEN", Palette.Brass, Enum.Font.Antique, { LightInfluence = 0.6 })
 
 	-- Etagenanzeige innen über der Tür
-	local inner = U.part(m, "InnerDisplay", V(2.6, 1.1, 0.1), L(0, 11, -half + 0.05), Color3.fromRGB(14, 6, 6), "SmoothPlastic", { CanCollide = false })
-	U.sign(inner, Enum.NormalId.Back, opts.Label or "L", Color3.fromRGB(255, 90, 50), Enum.Font.Code, { LightInfluence = 0 })
+	U.part(m, "InnerDisplayFrame", V(4.6, 1.9, 0.08), L(0, 11, -half + 0.08), brass, "Metal", { CanCollide = false })
+	local inner = U.part(m, "InnerDisplay", V(4.2, 1.5, 0.1), L(0, 11, -half + 0.05), Color3.fromRGB(14, 6, 6), "SmoothPlastic", { CanCollide = false })
+	local _, innerLabel = U.sign(inner, Enum.NormalId.Back, opts.Label or "L", Color3.fromRGB(255, 90, 50), Enum.Font.Arcade, { LightInfluence = 0, PixelsPerStud = 60 })
+	innerLabel.TextStrokeTransparency = 0.4
+	innerLabel.TextStrokeColor3 = Color3.fromRGB(255, 40, 0)
 
 	-- Außenseite: Messingrahmen + Zeiger-Anzeige
 	local fz = -half - 1.6
 	U.part(m, "FramePostL", V(1.2, 11.5, 0.8), L(-doorW / 2 - 0.6, 5.75, fz), brass, "Metal")
 	U.part(m, "FramePostR", V(1.2, 11.5, 0.8), L(doorW / 2 + 0.6, 5.75, fz), brass, "Metal")
 	U.part(m, "FrameTop", V(doorW + 3.6, 1.4, 0.8), L(0, 11.2, fz), brass, "Metal")
-	local dial = U.part(m, "Dial", V(0.3, 3.4, 3.4), L(0, 13.4, fz) * CFrame.Angles(0, rad(90), 0), Palette.BrassDark, "Metal", { Shape = "Cylinder" })
-	U.part(m, "DialFace", V(0.32, 2.9, 2.9), L(0, 13.4, fz - 0.03) * CFrame.Angles(0, rad(90), 0), Palette.Ivory, "SmoothPlastic", { Shape = "Cylinder", CanCollide = false })
-	local needle = U.part(m, "Needle", V(0.12, 1.3, 0.1), L(0, 13.4 + 0.55, fz - 0.22), Palette.Black, "Metal", { CanCollide = false })
+	local dial = U.part(m, "Dial", V(0.3, 3.4, 3.4), L(0, 16.2, fz) * CFrame.Angles(0, rad(90), 0), Palette.BrassDark, "Metal", { Shape = "Cylinder" })
+	U.part(m, "DialFace", V(0.32, 2.9, 2.9), L(0, 16.2, fz - 0.03) * CFrame.Angles(0, rad(90), 0), Palette.Ivory, "SmoothPlastic", { Shape = "Cylinder", CanCollide = false })
+	local needle = U.part(m, "Needle", V(0.12, 1.3, 0.1), L(0, 16.2 + 0.55, fz - 0.22), Palette.Black, "Metal", { CanCollide = false })
 	needle:SetAttribute("NeedleBase", true)
 	local _ = dial
-	local outer = U.part(m, "OuterDisplay", V(4.8, 1.3, 0.1), L(0, 11.2, fz - 0.45), Color3.fromRGB(14, 6, 6), "SmoothPlastic", { CanCollide = false })
-	U.sign(outer, Enum.NormalId.Front, opts.OuterText or "", Color3.fromRGB(255, 90, 50), Enum.Font.Code, { LightInfluence = 0 })
+	-- große Anzeigetafel über der Tür: Personen + Countdown
+	U.part(m, "OuterDisplayFrame", V(7.4, 3.3, 0.5), L(0, 13.1, fz - 0.25), brass, "Metal")
+	local outer = U.part(m, "OuterDisplay", V(6.8, 2.8, 0.1), L(0, 13.1, fz - 0.55), Color3.fromRGB(10, 4, 4), "SmoothPlastic", { CanCollide = false })
+	Elevator.makeBoard(outer, opts.OuterText or "")
 
 	-- Ruf-Knopf außen rechts
 	local call = U.part(m, "CallPlate", V(0.9, 1.6, 0.2), L(doorW / 2 + 2.0, 4.8, fz + 0.2), brass, "Metal")
@@ -1297,16 +1352,42 @@ end
 -- Schild mit Steuerung
 local function tutorialBoard(parent, cf)
 	local m = U.model(parent, "Anleitung")
-	local board = U.part(m, "Board", V(10, 7, 0.3), cf, Color3.fromRGB(28, 22, 18), "Wood")
-	U.part(m, "Frame", V(10.8, 7.8, 0.2), cf * C(0, 0, 0.1), LP.Trim, "Metal")
-	U.sign(
-		board,
-		Enum.NormalId.Front,
-		"HAUSORDNUNG\n\nShift: Rennen    C: Schleichen\nF: Taschenlampe    E: Benutzen\n\nFindet die Sicherungen.\nVersteckt euch in Schränken.\nSeht DIE PUPPE an. Seid leise beim LAUSCHER.\nWenn das Licht flackert: VERSTECKT EUCH.",
-		Color3.fromRGB(215, 196, 150),
-		Enum.Font.SpecialElite,
-		{ LightInfluence = 0.8, PixelsPerStud = 60 }
-	)
+	local board = U.part(m, "Board", V(11, 8.6, 0.3), cf, Color3.fromRGB(22, 16, 12), "Wood")
+	U.part(m, "Frame", V(11.6, 9.4, 0.2), cf * C(0, 0, 0.1), LP.Trim, "Metal")
+	-- eigene kleine Lampe, damit man die Tafel lesen kann
+	local lamp = U.part(m, "Lamp", V(4, 0.4, 0.8), cf * C(0, 4.9, -0.6), LP.Trim, "Metal", { CanCollide = false })
+	U.spotLight(lamp, LP.Light, 1.4, 12, 90, Enum.NormalId.Bottom)
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Front
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 70
+	gui.LightInfluence = 0
+	gui.Brightness = 1.2
+	gui.Parent = board
+	local function row(text, y, h, color, font)
+		local t = Instance.new("TextLabel")
+		t.BackgroundTransparency = 1
+		t.Position = UDim2.new(0.05, 0, y, 0)
+		t.Size = UDim2.new(0.9, 0, h, 0)
+		t.TextScaled = true
+		t.TextColor3 = color
+		t.Text = text
+		if Font and Font.fromEnum then
+			t.FontFace = Font.fromEnum(font)
+		end
+		t.Parent = gui
+	end
+	local gold = Color3.fromRGB(230, 190, 110)
+	local bone = Color3.fromRGB(235, 225, 200)
+	local red = Color3.fromRGB(255, 80, 60)
+	row("HAUSORDNUNG", 0.03, 0.12, gold, Enum.Font.Antique)
+	row("SHIFT  Rennen        C  Schleichen", 0.19, 0.08, bone, Enum.Font.SourceSansBold)
+	row("F  Taschenlampe        E  Benutzen", 0.28, 0.08, bone, Enum.Font.SourceSansBold)
+	row("Erledigt die Aufgaben: Sicherungen, Generator, Ventile.", 0.42, 0.07, bone, Enum.Font.SourceSans)
+	row("Versteckt euch in Schränken.", 0.51, 0.07, bone, Enum.Font.SourceSans)
+	row("DIE PUPPE: immer anschauen!", 0.62, 0.075, red, Enum.Font.SourceSansBold)
+	row("DER LAUSCHER: leise sein (C)!", 0.71, 0.075, red, Enum.Font.SourceSansBold)
+	row("LICHT FLACKERT: sofort verstecken!", 0.80, 0.075, red, Enum.Font.SourceSansBold)
 	return m
 end
 
@@ -1479,7 +1560,7 @@ function Lobby.build(parent, seed)
 	U.part(coffee, "Top", V(6, 0.4, 4), C(-33, 2, 1), LP.MarbleDark, "Marble")
 	U.part(coffee, "Base", V(4, 1.8, 2), C(-33, 0.9, 1), Palette.WoodDark, "Wood")
 	Props.papers(deco, C(-31, 0, 4), rng)
-	tutorialBoard(deco, C(-HX + 1.4, 9, -20) * CFrame.Angles(0, rad(90), 0) * CFrame.Angles(0, rad(180), 0))
+	tutorialBoard(deco, C(-HX + 1.4, 9.5, -0.8) * CFrame.Angles(0, rad(90), 0) * CFrame.Angles(0, rad(180), 0))
 
 	-- Pflanzen
 	for _, p in ipairs({ V(-46, 0, -36), V(46, 0, -36), V(-46, 0, 36), V(46, 0, 36), V(-10, 0, -36), V(10, 0, -36) }) do
@@ -2684,7 +2765,8 @@ Config.HotelName = "HOTEL MORGENROT"
 -- Gruppe / Aufzug in der Lobby
 Config.MaxParty = 6 -- maximal 6 Spieler pro Aufzug
 Config.LobbyCountdown = 20 -- Sekunden, sobald jemand im Aufzug steht
-Config.FullCountdown = 5 -- Sekunden, wenn der Aufzug voll ist
+Config.FullCountdown = 3 -- Sekunden, wenn alle gewählten Spieler drin sind (oder "Starten")
+Config.ChooseTimeout = 25 -- so lange darf der Erste die Personenzahl wählen, sonst gilt 6
 Config.ElevatorRideTime = 9 -- Fahrtzeit zwischen den Etagen
 
 -- Spieler
@@ -3003,6 +3085,7 @@ local NAMES = {
 	"Phase", -- Server -> Client: "Lobby" | "Ride" | "Floor" | "Dead" | "Escaped" | "Failed"
 	"FlickerWarn", -- Server -> Client: Licht flackert (Das Flackern kommt)
 	"ElevatorUI", -- Server -> Client: Countdown im Lobby-Aufzug
+	"ElevatorCmd", -- Client -> Server: Personenzahl wählen / sofort starten
 	"Flashlight", -- Client -> Server: Taschenlampe an/aus
 	"Look", -- Client -> Server: Blickrichtung der Kamera (für Die Puppe)
 	"Hide", -- Server -> Client: im Schrank / wieder draußen
@@ -3049,41 +3132,43 @@ __VFS.define({"Shared", "Sounds"}, function(script, require)
 --   2. Rechtsklick auf jede Datei -> "ID kopieren"
 --   3. Die Zahl hier als "rbxassetid://123..." eintragen.
 -- Leere IDs werden einfach übersprungen, das Spiel läuft auch ohne Ton.
+-- Viele Einträge benutzen eingebaute Roblox-Geräusche (rbxasset://...),
+-- verlangsamt und mit Hall – die funktionieren sofort ohne Hochladen.
 
 local Sounds = {
 	-- Atmosphäre (Client)
-	AmbientLobby = { Id = "", Volume = 0.45, Looped = true }, -- ambient_lobby.ogg
-	AmbientDeep = { Id = "", Volume = 0.55, Looped = true }, -- ambient_deep.ogg
-	Heartbeat = { Id = "", Volume = 0, Looped = true }, -- heartbeat.ogg (Lautstärke wird dynamisch gesetzt)
-	Whisper = { Id = "", Volume = 0.5 }, -- whisper.ogg
-	Knock = { Id = "", Volume = 0.7 }, -- knock.ogg
-	Thunder = { Id = "", Volume = 0.6 }, -- thunder.ogg
-	Sting = { Id = "", Volume = 1 }, -- sting.ogg (Jumpscare)
+	AmbientLobby = { Id = "rbxasset://sounds/action_falling.mp3", Volume = 0.55, Looped = true, Speed = 0.32, Fx = "Cave" }, -- ambient_lobby.ogg
+	AmbientDeep = { Id = "rbxasset://sounds/action_swim.mp3", Volume = 0.7, Looped = true, Speed = 0.22, Fx = "Deep" }, -- ambient_deep.ogg
+	Heartbeat = { Id = "rbxasset://sounds/action_jump_land.mp3", Volume = 0, Looped = true, Speed = 0.45, Fx = "Deep" }, -- heartbeat.ogg (Lautstärke wird dynamisch gesetzt)
+	Whisper = { Id = "rbxasset://sounds/action_get_up.mp3", Volume = 0.6, Speed = 0.55, Fx = "Cave" }, -- whisper.ogg
+	Knock = { Id = "rbxasset://sounds/action_jump_land.mp3", Volume = 0.9, Speed = 0.7, Fx = "Cave" }, -- knock.ogg
+	Thunder = { Id = "rbxasset://sounds/impact_water.mp3", Volume = 0.9, Speed = 0.22, Fx = "Deep" }, -- thunder.ogg
+	Sting = { Id = "rbxasset://sounds/impact_water.mp3", Volume = 1, Speed = 0.6, Fx = "Scream" }, -- sting.ogg (Jumpscare)
 	FlickerBuzz = { Id = "", Volume = 0.6 }, -- flicker_buzz.ogg
-	Rumble = { Id = "", Volume = 0.9 }, -- rumble.ogg (Das Flackern kündigt sich an)
-	UIClick = { Id = "", Volume = 0.4 }, -- click.ogg
+	Rumble = { Id = "rbxasset://sounds/action_swim.mp3", Volume = 1, Speed = 0.15, Fx = "Deep" }, -- rumble.ogg (Das Flackern kündigt sich an)
+	UIClick = { Id = "rbxasset://sounds/action_footsteps_plastic.mp3", Volume = 0.4, Speed = 1.6 }, -- click.ogg
 	PageTurn = { Id = "", Volume = 0.6 }, -- page.ogg
 	FlashlightClick = { Id = "", Volume = 0.5 }, -- click.ogg
 
 	-- Aufzug (Server, 3D)
-	ElevatorDing = { Id = "", Volume = 0.8 }, -- ding.ogg
-	ElevatorDoors = { Id = "", Volume = 0.7 }, -- doors.ogg
-	ElevatorHum = { Id = "", Volume = 0.6, Looped = true }, -- elevator_hum.ogg
+	ElevatorDing = { Id = "rbxasset://sounds/electronicpingshort.wav", Volume = 0.8, Speed = 0.55, Fx = "Cave" }, -- ding.ogg
+	ElevatorDoors = { Id = "rbxasset://sounds/action_falling.mp3", Volume = 0.5, Speed = 0.6 }, -- doors.ogg
+	ElevatorHum = { Id = "rbxasset://sounds/action_swim.mp3", Volume = 0.6, Looped = true, Speed = 0.3, Fx = "Deep" }, -- elevator_hum.ogg
 
 	-- Interaktion (Server, 3D)
 	FusePickup = { Id = "", Volume = 0.7 }, -- fuse.ogg
 	FuseInsert = { Id = "", Volume = 0.9 }, -- fuse_insert.ogg
 	DoorCreak = { Id = "", Volume = 0.7 }, -- door_creak.ogg
-	DoorBang = { Id = "", Volume = 1 }, -- door_bang.ogg
-	ClosetDoor = { Id = "", Volume = 0.6 }, -- closet.ogg
+	DoorBang = { Id = "rbxasset://sounds/action_jump_land.mp3", Volume = 1, Speed = 0.45, Fx = "Cave" }, -- door_bang.ogg
+	ClosetDoor = { Id = "rbxasset://sounds/action_jump_land.mp3", Volume = 0.5, Speed = 1.1 }, -- closet.ogg
 
 	-- Monster (Server, 3D)
-	BleicheSteps = { Id = "", Volume = 0.9, Looped = true }, -- steps_heavy.ogg
-	BleicheScream = { Id = "", Volume = 1 }, -- scream.ogg
+	BleicheSteps = { Id = "rbxasset://sounds/action_footsteps_plastic.mp3", Volume = 1, Looped = true, Speed = 0.55, Fx = "Cave" }, -- steps_heavy.ogg
+	BleicheScream = { Id = "rbxasset://sounds/action_falling.mp3", Volume = 1, Speed = 1.4, Fx = "Scream" }, -- scream.ogg
 	PuppeCrack = { Id = "", Volume = 0.9 }, -- crack.ogg
 	LauscherClick = { Id = "", Volume = 0.8, Looped = true }, -- clicks.ogg
-	LauscherShriek = { Id = "", Volume = 1 }, -- shriek.ogg
-	FlackernRoar = { Id = "", Volume = 1, Looped = true }, -- roar.ogg
+	LauscherShriek = { Id = "rbxasset://sounds/action_falling.mp3", Volume = 1, Speed = 1.8, Fx = "Scream" }, -- shriek.ogg
+	FlackernRoar = { Id = "rbxasset://sounds/action_falling.mp3", Volume = 1, Looped = true, Speed = 0.4, Fx = "Scream" }, -- roar.ogg
 }
 
 -- Erstellt einen Sound (oder nil, wenn keine ID eingetragen ist)
@@ -3097,6 +3182,32 @@ function Sounds.make(name, parent, rollOff)
 	s.SoundId = def.Id
 	s.Volume = def.Volume or 0.7
 	s.Looped = def.Looped == true
+	s.PlaybackSpeed = def.Speed or 1
+	-- Effekte machen die eingebauten Roblox-Geräusche gruselig
+	if def.Fx == "Cave" or def.Fx == "Deep" or def.Fx == "Scream" then
+		local rev = Instance.new("ReverbSoundEffect")
+		rev.DecayTime = def.Fx == "Deep" and 6 or 3.5
+		rev.Density = 1
+		rev.Diffusion = 1
+		rev.WetLevel = def.Fx == "Scream" and -2 or 2
+		rev.DryLevel = -4
+		rev.Parent = s
+	end
+	if def.Fx == "Deep" then
+		local eq = Instance.new("EqualizerSoundEffect")
+		eq.HighGain = -30
+		eq.MidGain = -6
+		eq.LowGain = 8
+		eq.Parent = s
+	end
+	if def.Fx == "Scream" then
+		local d = Instance.new("DistortionSoundEffect")
+		d.Level = 0.6
+		d.Parent = s
+		local p = Instance.new("PitchShiftSoundEffect")
+		p.Octave = 0.6
+		p.Parent = s
+	end
 	if rollOff then
 		s.RollOffMode = Enum.RollOffMode.InverseTapered
 		s.RollOffMinDistance = rollOff[1]
@@ -3470,6 +3581,7 @@ function Atmosphere.start(ui, controls)
 
 	local nextScare = os.clock() + 50
 	local nextThunder = os.clock() + 8
+	local nextLobbyNoise = os.clock() + 6
 	local fearSmooth = 0
 	RunService.RenderStepped:Connect(function(dt)
 		local t = os.clock()
@@ -3514,6 +3626,33 @@ function Atmosphere.start(ui, controls)
 				end
 				task.wait(0.6 + math.random() * 1.2)
 				Sounds.play("Thunder", workspace.CurrentCamera)
+			end)
+		end
+		-- unheimliche Geräusche irgendwo in der Lobby (Klopfen, Flüstern)
+		if phase == "Lobby" and t > nextLobbyNoise then
+			nextLobbyNoise = t + math.random(9, 22)
+			local cam = workspace.CurrentCamera
+			local holder = Instance.new("Part")
+			holder.Anchored = true
+			holder.CanCollide = false
+			holder.CanQuery = false
+			holder.Transparency = 1
+			local ang = math.random() * math.pi * 2
+			holder.Position = cam.CFrame.Position + Vector3.new(math.cos(ang) * 25, 2, math.sin(ang) * 25)
+			holder.Parent = workspace
+			local kind = ({ "Knock", "Whisper", "Knock", "DoorBang" })[math.random(1, 4)]
+			if kind == "Knock" then
+				task.spawn(function()
+					for _ = 1, math.random(2, 4) do
+						Sounds.play("Knock", holder, { 5, 120 })
+						task.wait(0.35 + math.random() * 0.2)
+					end
+				end)
+			else
+				Sounds.play(kind, holder, { 5, 120 })
+			end
+			task.delay(8, function()
+				holder:Destroy()
 			end)
 		end
 		local _ = currentFloor
@@ -3812,6 +3951,10 @@ Atmosphere.start(UI, Controls)
 MonsterAnimator.start()
 UI.setHUDVisible(false)
 UI.welcome()
+-- Start in der Lobby: Lobby-Stimmung und Sound sofort an
+if (player:GetAttribute("Phase") or "Lobby") == "Lobby" then
+	Atmosphere.setPhase("Lobby", {})
+end
 
 local members = {}
 local spectateIndex = 1
@@ -3860,6 +4003,11 @@ Remotes.State.OnClientEvent:Connect(function(s)
 	UI.setTeam(string.format("Lebend: %d / %d", s.alive or 0, s.total or 0))
 	UI.setDepart(s.depart)
 end)
+
+UI.onElevatorCmd = function(cmd, value)
+	Sounds.play("UIClick", workspace.CurrentCamera)
+	Remotes.ElevatorCmd:FireServer(cmd, value)
+end
 
 Remotes.ElevatorUI.OnClientEvent:Connect(function(data)
 	UI.elevator(data)
@@ -4234,20 +4382,88 @@ function UI.init()
 	}, notes)
 	refs.notify = notes
 
-	-- Aufzug-Countdown
+	-- Aufzug: große Personenanzeige, Countdown und (für den Ersten) Auswahl
 	local ele = new("Frame", {
 		Name = "Elevator",
-		Size = UDim2.fromOffset(420, 120),
-		Position = UDim2.new(0.5, -210, 0, 40),
-		BackgroundColor3 = Color3.fromRGB(14, 10, 8),
-		BackgroundTransparency = 0.25,
+		Size = UDim2.fromOffset(460, 236),
+		Position = UDim2.new(0.5, -230, 0, 30),
+		BackgroundColor3 = Color3.fromRGB(16, 8, 6),
+		BackgroundTransparency = 0.15,
 		Visible = false,
 	}, gui)
-	new("UIStroke", { Color = Color3.fromRGB(160, 122, 58), Thickness = 2 }, ele)
-	new("UICorner", { CornerRadius = UDim.new(0, 6) }, ele)
-	refs.eleTitle = label(ele, { Size = UDim2.new(1, -20, 0, 34), Position = UDim2.fromOffset(10, 8), Font = Enum.Font.Antique, TextColor3 = Color3.fromRGB(220, 180, 100) })
-	refs.eleNames = label(ele, { Size = UDim2.new(1, -20, 0, 24), Position = UDim2.fromOffset(10, 48), TextColor3 = BONE })
-	refs.eleHint = label(ele, { Size = UDim2.new(1, -20, 0, 20), Position = UDim2.fromOffset(10, 86), TextColor3 = DIM, Text = "Verlasse den Aufzug, um auszusteigen." })
+	new("UIStroke", { Color = Color3.fromRGB(196, 140, 60), Thickness = 3 }, ele)
+	new("UICorner", { CornerRadius = UDim.new(0, 10) }, ele)
+	new("UIGradient", {
+		Color = ColorSequence.new(Color3.fromRGB(90, 16, 16), Color3.fromRGB(20, 6, 6)),
+		Rotation = 90,
+	}, ele)
+	label(ele, { Size = UDim2.new(1, -20, 0, 22), Position = UDim2.fromOffset(10, 6), Font = Enum.Font.Antique, TextColor3 = Color3.fromRGB(220, 170, 90), Text = "▼  AUFZUG NACH UNTEN  ▼" })
+	refs.eleCount = label(ele, {
+		Size = UDim2.new(0, 200, 0, 66),
+		Position = UDim2.fromOffset(14, 30),
+		Font = Enum.Font.Arcade,
+		TextColor3 = Color3.fromRGB(255, 200, 90),
+		TextStrokeTransparency = 0.3,
+		TextStrokeColor3 = Color3.fromRGB(140, 30, 0),
+		TextXAlignment = Enum.TextXAlignment.Left,
+	})
+	refs.eleTime = label(ele, {
+		Size = UDim2.new(0, 220, 0, 66),
+		Position = UDim2.new(1, -234, 0, 30),
+		Font = Enum.Font.Arcade,
+		TextColor3 = Color3.fromRGB(255, 90, 60),
+		TextStrokeTransparency = 0.3,
+		TextXAlignment = Enum.TextXAlignment.Right,
+	})
+	refs.eleNames = label(ele, { Size = UDim2.new(1, -20, 0, 22), Position = UDim2.fromOffset(10, 100), TextColor3 = BONE })
+	refs.eleTitle = label(ele, { Size = UDim2.new(1, -20, 0, 20), Position = UDim2.fromOffset(10, 126), TextColor3 = Color3.fromRGB(220, 180, 100) })
+	-- Knöpfe: Personenzahl 1–6 und STARTEN (nur für den Ersten im Aufzug)
+	local row = new("Frame", { Size = UDim2.new(1, -20, 0, 40), Position = UDim2.fromOffset(10, 150), BackgroundTransparency = 1 }, ele)
+	new("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		Padding = UDim.new(0, 8),
+	}, row)
+	refs.eleButtons = {}
+	for n = 1, 6 do
+		local b = new("TextButton", {
+			Name = "N" .. n,
+			Size = UDim2.fromOffset(52, 40),
+			BackgroundColor3 = Color3.fromRGB(40, 20, 14),
+			Text = tostring(n),
+			TextColor3 = Color3.fromRGB(255, 220, 160),
+			Font = Enum.Font.Arcade,
+			TextScaled = true,
+			AutoButtonColor = true,
+			LayoutOrder = n,
+		}, row)
+		new("UICorner", { CornerRadius = UDim.new(0, 6) }, b)
+		new("UIStroke", { Color = Color3.fromRGB(196, 140, 60), Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
+		b.MouseButton1Click:Connect(function()
+			if UI.onElevatorCmd then
+				UI.onElevatorCmd("capacity", n)
+			end
+		end)
+		refs.eleButtons[n] = b
+	end
+	refs.eleStart = new("TextButton", {
+		Name = "Start",
+		Size = UDim2.new(1, -20, 0, 34),
+		Position = UDim2.fromOffset(10, 196),
+		BackgroundColor3 = Color3.fromRGB(150, 24, 18),
+		Text = "▶  STARTEN",
+		TextColor3 = Color3.new(1, 1, 1),
+		Font = Enum.Font.Arcade,
+		TextScaled = true,
+	}, ele)
+	new("UICorner", { CornerRadius = UDim.new(0, 6) }, refs.eleStart)
+	new("UIStroke", { Color = Color3.fromRGB(255, 120, 80), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, refs.eleStart)
+	refs.eleStart.MouseButton1Click:Connect(function()
+		if UI.onElevatorCmd then
+			UI.onElevatorCmd("start")
+		end
+	end)
+	refs.eleRow = row
 	refs.ele = ele
 
 	-- Notiz
@@ -4408,9 +4624,31 @@ function UI.elevator(data)
 		return
 	end
 	refs.ele.Visible = true
-	refs.eleTitle.Text = string.format("AUFZUG  ·  %d / %d  ·  ABFAHRT IN %ds", data.count, data.max, data.seconds)
-	refs.eleNames.Text = table.concat(data.names, "  ·  ")
-	refs.eleTitle.TextColor3 = data.seconds <= 5 and Color3.fromRGB(255, 90, 70) or Color3.fromRGB(220, 180, 100)
+	local cap = data.capacity
+	refs.eleCount.Text = cap and string.format("%d / %d", data.count, cap) or string.format("%d / ?", data.count)
+	local full = cap and data.count >= cap
+	refs.eleCount.TextColor3 = full and Color3.fromRGB(120, 255, 140) or Color3.fromRGB(255, 200, 90)
+	if data.seconds then
+		refs.eleTime.Text = string.format("%02ds", data.seconds)
+		refs.eleTime.TextColor3 = data.seconds <= 5 and Color3.fromRGB(255, 70, 50) or Color3.fromRGB(255, 170, 90)
+	else
+		refs.eleTime.Text = "--"
+	end
+	refs.eleNames.Text = table.concat(data.names or {}, "  ·  ")
+	local host = data.isHost
+	refs.eleRow.Visible = host
+	refs.eleStart.Visible = host
+	refs.ele.Size = UDim2.fromOffset(460, host and 236 or 152)
+	if host then
+		refs.eleTitle.Text = cap and "Alle da? Dann drück STARTEN!" or "Wie viele Leute sollen mitfahren?"
+		for n, b in ipairs(refs.eleButtons) do
+			local chosen = cap == n
+			b.BackgroundColor3 = chosen and Color3.fromRGB(200, 140, 40) or Color3.fromRGB(40, 20, 14)
+			b.TextColor3 = chosen and Color3.fromRGB(20, 8, 4) or Color3.fromRGB(255, 220, 160)
+		end
+	else
+		refs.eleTitle.Text = cap and ("Warte auf die anderen ...  (Aussteigen: einfach rausgehen)") or (tostring(data.host) .. " wählt die Personenzahl ...")
+	end
 end
 
 function UI.showNote(title, text)

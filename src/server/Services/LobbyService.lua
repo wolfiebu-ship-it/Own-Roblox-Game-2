@@ -20,12 +20,14 @@ local function zoneContains(zone, pos)
 	return math.abs(rel.X) <= h.X and math.abs(rel.Y) <= h.Y + 2 and math.abs(rel.Z) <= h.Z
 end
 
-local function setOuterText(cab, text)
-	local d = cab:FindFirstChild("OuterDisplay")
-	local gui = d and d:FindFirstChildOfClass("SurfaceGui")
-	if gui and gui:FindFirstChild("Text") then
-		gui.Text.Text = text
-	end
+local Elevator = require(ReplicatedStorage.Shared.Build.Elevator)
+
+local GOLD = Color3.fromRGB(255, 196, 80)
+local GREEN = Color3.fromRGB(120, 255, 140)
+local RED = Color3.fromRGB(255, 80, 60)
+
+local function setOuterText(cab, big, small, color)
+	Elevator.setBoard(cab, big, small, color)
 end
 
 local function occupants(state)
@@ -50,12 +52,12 @@ end
 
 local function depart(state, group)
 	state.busy = true
-	setOuterText(state.cab, "ABFAHRT")
+	setOuterText(state.cab, "ABFAHRT", "▼ ▼ ▼", RED)
 	Doors.elevator(state.cab, false)
 	-- wer jetzt noch drin ist, fährt mit (max. 6)
 	local final = {}
 	for _, p in ipairs(occupants(state)) do
-		if #final < Config.MaxParty then
+		if #final < (state.capacity or Config.MaxParty) then
 			table.insert(final, p)
 		end
 	end
@@ -77,12 +79,15 @@ local function depart(state, group)
 		LobbyService.startRun(riders)
 	end
 	-- leerer Aufzug kommt zurück
-	setOuterText(state.cab, "▼ ▼ ▼")
+	setOuterText(state.cab, "▼ ▼ ▼", "UNTERWEGS", RED)
 	task.wait(6)
 	Sounds.play("ElevatorDing", state.cab:FindFirstChild("Floor"), { 10, 80 })
 	Doors.elevator(state.cab, true)
 	state.countdown = nil
 	state.joined = {}
+	state.host = nil
+	state.capacity = nil
+	state.hostSince = nil
 	state.busy = false
 end
 
@@ -100,46 +105,97 @@ local function tick(state, dt)
 			Remotes.ElevatorUI:FireClient(p, nil)
 		end
 	end
+
+	-- Aufzug leer: alles zurücksetzen
+	if #list == 0 then
+		state.countdown = nil
+		state.host = nil
+		state.capacity = nil
+		state.hostSince = nil
+		setOuterText(state.cab, "0 / " .. Config.MaxParty, "FREI", GOLD)
+		return
+	end
+
+	-- wer zuerst drin ist, bestimmt die Personenzahl
+	if not state.host or not table.find(list, state.host) then
+		state.host = list[1]
+		state.hostSince = os.clock()
+	end
+	-- wählt der Erste zu lange nichts, gilt automatisch die volle Kabine
+	if not state.capacity and os.clock() - state.hostSince > Config.ChooseTimeout then
+		state.capacity = Config.MaxParty
+	end
+	local cap = state.capacity or Config.MaxParty
+
 	local riders = {}
 	for k, p in ipairs(list) do
-		if k <= Config.MaxParty then
+		if k <= cap then
 			table.insert(riders, p)
 		else
 			-- zu viele: freundlich hinausschieben
-			PlayerService.notify(p, "Der Aufzug ist voll (max. " .. Config.MaxParty .. ")!", Color3.fromRGB(255, 120, 80), 2)
+			PlayerService.notify(p, "Der Aufzug ist voll (" .. cap .. " Personen)!", Color3.fromRGB(255, 120, 80), 2)
 			local exit = state.cab:FindFirstChild("Zone").CFrame * CFrame.new(0, 0, -11)
 			PlayerService.teleport(p, exit)
 		end
 	end
 
-	if #riders == 0 then
-		state.countdown = nil
-		setOuterText(state.cab, "0 / " .. Config.MaxParty)
-		return
+	local secs
+	if state.capacity then
+		if not state.countdown then
+			state.countdown = Config.LobbyCountdown
+		end
+		-- alle gewählten Spieler drin: gleich geht's los
+		if #riders >= cap then
+			state.countdown = math.min(state.countdown, Config.FullCountdown)
+		end
+		state.countdown -= dt
+		secs = math.max(0, math.ceil(state.countdown))
+		local color = #riders >= cap and GREEN or (secs <= 5 and RED or GOLD)
+		setOuterText(state.cab, #riders .. " / " .. cap, string.format("ABFAHRT %ds", secs), color)
+	else
+		setOuterText(state.cab, #riders .. " / ?", "WÄHLE PERSONEN", GOLD)
 	end
-	if not state.countdown then
-		state.countdown = Config.LobbyCountdown
-	end
-	if #riders >= Config.MaxParty then
-		state.countdown = math.min(state.countdown, Config.FullCountdown)
-	end
-	state.countdown -= dt
-	local secs = math.max(0, math.ceil(state.countdown))
-	setOuterText(state.cab, #riders .. " / " .. Config.MaxParty .. "  ·  " .. secs .. "s")
+
 	local names = {}
 	for _, p in ipairs(riders) do
 		table.insert(names, p.DisplayName)
 	end
 	for _, p in ipairs(riders) do
-		Remotes.ElevatorUI:FireClient(p, { seconds = secs, count = #riders, max = Config.MaxParty, names = names })
+		Remotes.ElevatorUI:FireClient(p, {
+			seconds = secs,
+			count = #riders,
+			max = Config.MaxParty,
+			capacity = state.capacity,
+			isHost = p == state.host,
+			host = state.host and state.host.DisplayName or "",
+			names = names,
+		})
 	end
-	if state.countdown <= 0 then
+	if state.countdown and state.countdown <= 0 then
 		task.spawn(depart, state, riders)
+	end
+end
+
+-- Befehle vom Ersten im Aufzug: Personenzahl wählen / sofort starten
+local function onCommand(player, cmd, value)
+	for _, state in ipairs(cabs) do
+		if state.host == player and not state.busy then
+			if cmd == "capacity" and type(value) == "number" then
+				local n = math.clamp(math.floor(value), 1, Config.MaxParty)
+				state.capacity = n
+				Sounds.play("UIClick", state.cab:FindFirstChild("Floor"), { 10, 60 })
+			elseif cmd == "start" then
+				state.capacity = state.capacity or Config.MaxParty
+				state.countdown = math.min(state.countdown or Config.FullCountdown, Config.FullCountdown)
+			end
+			return
+		end
 	end
 end
 
 function LobbyService.start(lobbyCabs, startRun)
 	LobbyService.startRun = startRun
+	Remotes.ElevatorCmd.OnServerEvent:Connect(onCommand)
 	for _, cab in ipairs(lobbyCabs) do
 		local state = { cab = cab, joined = {}, countdown = nil, busy = false }
 		table.insert(cabs, state)

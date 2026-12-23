@@ -199,6 +199,10 @@ Remotes.Jumpscare.OnClientEvent:Connect(function(kind, model)
 	Jumpscare.play(kind, model, UI, Controls)
 end)
 
+UI.onSpectate = function(step)
+	spectate(step)
+end
+
 UI.onRunCmd = function(cmd)
 	Sounds.play("UIClick", workspace.CurrentCamera)
 	UI.deathMenu(false)
@@ -207,6 +211,7 @@ end
 
 Remotes.Phase.OnClientEvent:Connect(function(phase, info)
 	info = info or {}
+	UI.spectateButtons(phase == "Dead")
 	if phase ~= "Failed" then
 		UI.deathMenu(false)
 		if phase == "Ride" or phase == "Lobby" then
@@ -243,7 +248,7 @@ Remotes.Phase.OnClientEvent:Connect(function(phase, info)
 		UI.setHUDVisible(false)
 		task.delay(1.6, function()
 			if player:GetAttribute("Phase") == "Dead" then
-				UI.title("DU BIST TOT", "Geholt von " .. tostring(info.killer), "Q / E: den anderen zuschauen  ·  Wenn sie weiterfahren, bist du wieder dabei", { black = true, blackFrom = 0, blackTo = 0.55, hold = 5 })
+				UI.title("DU BIST TOT", "Geholt von " .. tostring(info.killer), (UserInputService.TouchEnabled and "◀ ▶: den anderen zuschauen" or "Q / E: den anderen zuschauen") .. "  ·  Wenn sie weiterfahren, bist du wieder dabei", { black = true, blackFrom = 0, blackTo = 0.55, hold = 5 })
 				spectate(0)
 			end
 		end)

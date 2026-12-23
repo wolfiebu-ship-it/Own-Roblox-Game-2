@@ -3,6 +3,7 @@
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -145,7 +146,7 @@ function UI.init()
 		BackgroundTransparency = 1,
 	}, hud)
 	refs.stamina = bar(bars, "Stamina", UDim2.fromOffset(130, 8), Color3.fromRGB(190, 180, 160), "AUSDAUER")
-	refs.battery = bar(bars, "Battery", UDim2.fromOffset(130, 34), Color3.fromRGB(120, 220, 110), "AKKU [F]")
+	refs.battery = bar(bars, "Battery", UDim2.fromOffset(130, 34), Color3.fromRGB(120, 220, 110), UserInputService.TouchEnabled and "AKKU" or "AKKU [F]")
 	refs.crosshair = new("Frame", {
 		Size = UDim2.fromOffset(4, 4),
 		Position = UDim2.new(0.5, -2, 0.5, -2),
@@ -426,12 +427,105 @@ function UI.init()
 	label(closet, {
 		Size = UDim2.new(0.5, 0, 0, 26),
 		Position = UDim2.new(0.25, 0, 0.9, 0),
-		Text = "Du versteckst dich ...  [E] Rauskommen",
+		Text = UserInputService.TouchEnabled and "Du versteckst dich ...  Tippe auf „Rauskommen“" or "Du versteckst dich ...  [E] Rauskommen",
 		TextColor3 = DIM,
 		ZIndex = 2,
 	})
 	refs.closet = closet
+
+	-- Zuschauen nach dem Tod: Pfeil-Knöpfe (für Handy, Tablet und Maus)
+	local spec = new("Frame", {
+		Name = "Zuschauen",
+		Size = UDim2.fromOffset(300, 64),
+		Position = UDim2.new(0.5, -150, 1, -150),
+		BackgroundTransparency = 1,
+		Visible = false,
+	}, gui)
+	local function specButton(text, x, step)
+		local b = new("TextButton", {
+			Size = UDim2.fromOffset(110, 64),
+			Position = UDim2.fromOffset(x, 0),
+			BackgroundColor3 = Color3.fromRGB(30, 12, 10),
+			BackgroundTransparency = 0.2,
+			Text = text,
+			TextColor3 = BONE,
+			Font = Enum.Font.SourceSansBold,
+			TextScaled = true,
+		}, spec)
+		new("UICorner", { CornerRadius = UDim.new(0, 10) }, b)
+		new("UIStroke", { Color = Color3.fromRGB(196, 140, 60), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
+		b.MouseButton1Click:Connect(function()
+			if UI.onSpectate then
+				UI.onSpectate(step)
+			end
+		end)
+	end
+	specButton("◀", 0, -1)
+	specButton("▶", 190, 1)
+	refs.spec = spec
+
+	-- Alles an die Bildschirmgröße anpassen (Handy, Tablet, Laptop, großer Monitor)
+	local function anchorize(o)
+		local pos, size = o.Position, o.Size
+		local ax, ay = 0, 0
+		local ox, oy = pos.X.Offset, pos.Y.Offset
+		if pos.X.Scale == 0.5 then
+			ax, ox = 0.5, ox + size.X.Offset / 2
+		elseif pos.X.Scale == 1 then
+			ax, ox = 1, ox + size.X.Offset
+		end
+		if pos.Y.Scale == 0.5 then
+			ay, oy = 0.5, oy + size.Y.Offset / 2
+		elseif pos.Y.Scale == 1 then
+			ay, oy = 1, oy + size.Y.Offset
+		end
+		o.AnchorPoint = Vector2.new(ax, ay)
+		o.Position = UDim2.new(pos.X.Scale, ox, pos.Y.Scale, oy)
+	end
+	local scaled = {}
+	local function scan(container)
+		for _, o in ipairs(container:GetChildren()) do
+			if o:IsA("GuiObject") and o.Size.X.Scale == 0 and o.Size.Y.Scale == 0 then
+				anchorize(o)
+				table.insert(scaled, { ui = new("UIScale", { Name = "AutoScale" }, o), o = o, pos = o.Position })
+			end
+		end
+	end
+	scan(gui)
+	scan(refs.hud)
+	local function rescale()
+		local cam = workspace.CurrentCamera
+		local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+		local sc = math.clamp(math.min(vp.X / 1280, vp.Y / 720) * 1.1, 0.55, 1.15)
+		UI.scale = sc
+		for _, e in ipairs(scaled) do
+			e.ui.Scale = sc
+			-- auch der Abstand zum Rand wird mitskaliert
+			e.o.Position = UDim2.new(e.pos.X.Scale, e.pos.X.Offset * sc, e.pos.Y.Scale, e.pos.Y.Offset * sc)
+		end
+		-- großer Titel in der Mitte
+		refs.bigTitle.Size = UDim2.new(0.9, 0, 0, 130 * sc)
+		refs.bigTitle.Position = UDim2.new(0.05, 0, 0.5, -130 * sc)
+		refs.subTitle.Size = UDim2.new(0.9, 0, 0, 38 * sc)
+		refs.subTitle.Position = UDim2.new(0.05, 0, 0.5, 8 * sc)
+		refs.hint.Size = UDim2.new(0.9, 0, 0, 26 * sc)
+		refs.hint.Position = UDim2.new(0.05, 0, 0.5, 56 * sc)
+	end
+	rescale()
+	local function hookCamera()
+		local cam = workspace.CurrentCamera
+		if cam then
+			cam:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
+		end
+		rescale()
+	end
+	hookCamera()
+	workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(hookCamera)
 	return gui
+end
+
+function UI.spectateButtons(show)
+	refs.spec.Visible = show
 end
 
 function UI.setHUDVisible(on)
@@ -631,8 +725,9 @@ end
 
 -- Figur ist geladen: Schwarz langsam aufziehen
 function UI.reveal()
-	if refs.center.BackgroundTransparency < 0.45 then
-		tween(refs.center, 2.5, { BackgroundTransparency = 0.45 }, Enum.EasingStyle.Sine)
+	-- nur ganz leicht aufhellen: die Schrift soll wirken, nicht der Hintergrund
+	if refs.center.BackgroundTransparency < 0.2 then
+		tween(refs.center, 2.5, { BackgroundTransparency = 0.2 }, Enum.EasingStyle.Sine)
 	end
 end
 

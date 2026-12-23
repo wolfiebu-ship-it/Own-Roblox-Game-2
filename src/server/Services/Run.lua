@@ -293,10 +293,10 @@ function Run:ride(nextIndex)
 	Doors.elevator(self.cab, true)
 	self:notifyAll(string.format("Findet %d Sicherungen und setzt sie in den Kasten neben dem Aufzug.", self.fusesNeeded), GOLD, 6)
 	if nextIndex == 1 then
-		self:notifyAll("Taschenlampe: Taste F. Sie verbraucht Akku – Batterien laden sie wieder auf!", Color3.fromRGB(150, 230, 140), 7)
+		self:notifyAll("Taschenlampe: Taste F (Handy: Knopf „Lampe“). Sie verbraucht Akku – Batterien laden sie wieder auf!", Color3.fromRGB(150, 230, 140), 7)
 	end
 	if not self.generatorDone then
-		self:notifyAll("Irgendwo steht ein Notstrom-Generator. Startet ihn (E gedrückt halten).", GOLD, 6)
+		self:notifyAll("Irgendwo steht ein Notstrom-Generator. Startet ihn (Knopf gedrückt halten).", GOLD, 6)
 	end
 	if self.valvesNeeded > 0 then
 		self:notifyAll(string.format("Dreht %d Ventile zu, bevor der Druck alles sprengt.", self.valvesNeeded), GOLD, 6)
@@ -707,7 +707,7 @@ function Run:onInteract(player, action, prompt)
 		model:Destroy()
 		local b = math.min(Config.BatteryMax, (player:GetAttribute("Battery") or 0) + Config.BatteryPickup)
 		player:SetAttribute("Battery", b)
-		PlayerService.notify(player, "🔋 Batterie! Sie lädt deine TASCHENLAMPE [F] auf – Akku jetzt " .. math.floor(b) .. "%", GREEN, 4)
+		PlayerService.notify(player, "🔋 Batterie! Sie lädt deine TASCHENLAMPE auf – Akku jetzt " .. math.floor(b) .. "%", GREEN, 4)
 	elseif action == "Note" then
 		local id = prompt:GetAttribute("NoteId") or 1
 		local note = Notes[id]

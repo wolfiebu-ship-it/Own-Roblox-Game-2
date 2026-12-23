@@ -4,6 +4,80 @@ import os, time, hashlib
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 ROOTS = {"shared": ("ReplicatedStorage", "Shared"), "server": ("ServerScriptService", "Server"), "client": ("StarterPlayerScripts", "Client")}
 
+def strip_comment(line):
+    """Kommentar am Zeilenende entfernen (nicht innerhalb von Strings)."""
+    q = None
+    i = 0
+    while i < len(line):
+        c = line[i]
+        if q:
+            if c == "\\":
+                i += 2
+                continue
+            if c == q:
+                q = None
+        elif c in "\"'":
+            q = c
+        elif line.startswith("--", i):
+            return line[:i].rstrip()
+        i += 1
+    return line.rstrip()
+
+
+PUNCT = set("=(){}[],;+*/<>~^%#:")
+
+
+def squeeze(line):
+    """Leerzeichen neben Satzzeichen entfernen (außerhalb von Strings)."""
+    out = []
+    q = None
+    i = 0
+    n = len(line)
+    while i < n:
+        c = line[i]
+        if q:
+            out.append(c)
+            if c == "\\" and i + 1 < n:
+                out.append(line[i + 1])
+                i += 2
+                continue
+            if c == q:
+                q = None
+            i += 1
+            continue
+        if c in "\"'":
+            q = c
+            out.append(c)
+            i += 1
+            continue
+        if c == " ":
+            j = i
+            while j < n and line[j] == " ":
+                j += 1
+            prev = out[-1] if out else ""
+            nxt = line[j] if j < n else ""
+            joined = prev + nxt
+            if (prev in PUNCT or nxt in PUNCT) and joined not in ("[[", "[=", "]]", "--") and prev and nxt:
+                i = j
+                continue
+            out.append(" ")
+            i = j
+            continue
+        out.append(c)
+        i += 1
+    return "".join(out)
+
+
+def minify(src):
+    """Kommentare, Einrückung und Leerzeilen weg – damit der Code in die Befehlsleiste passt."""
+    out = []
+    for line in src.split("\n"):
+        line = squeeze(strip_comment(line.strip()))
+        if line:
+            out.append(line)
+    return "\n".join(out) + "\n"
+
+
 files = []
 for r, _, fs in os.walk(os.path.join(ROOT, "src")):
     for f in fs:
@@ -119,7 +193,7 @@ for p in files:
         cls, n = "LocalScript", n[:-11]
     else:
         cls, n = "ModuleScript", n[:-4]
-    src = open(p, encoding="utf-8").read()
+    src = minify(open(p, encoding="utf-8").read())
     pl = "{" + ", ".join('"%s"' % x for x in path) + "}"
     out.append(f'add("{cont}", {pl}, "{n}", "{cls}", [{eq}[\n{src}]{eq}])\n')
 out.append(f'\nprint(string.format("ABWÄRTS installiert (Version {ver}): %d Skripte angelegt, %d alte entfernt. Jetzt auf Play drücken!", count, removed))\n')

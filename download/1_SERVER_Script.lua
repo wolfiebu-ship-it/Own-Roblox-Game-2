@@ -1,10 +1,10 @@
 -- ================================================================
 -- ABWÄRTS – Hotel Morgenrot  ·  SERVER-Script
--- Version: 23.12. 15:23 #42a4e5
+-- Version: 23.12. 15:29 #0354db
 -- Gehört nach:  ServerScriptService  ›  Script (normales Script)
 -- Den GANZEN Text hineinkopieren (alten Inhalt vorher löschen).
 -- ================================================================
-local __BUILD = "23.12. 15:23 #42a4e5"
+local __BUILD = "23.12. 15:29 #0354db"
 
 -- Fehleranzeige auf dem Bildschirm (damit man Probleme ohne Output-Fenster sieht)
 local __REPORT

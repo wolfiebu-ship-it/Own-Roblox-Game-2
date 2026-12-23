@@ -1,10 +1,10 @@
 -- ================================================================
 -- ABWÄRTS – Hotel Morgenrot  ·  CLIENT-LocalScript
--- Version: 23.12. 15:23 #42a4e5
+-- Version: 23.12. 15:29 #0354db
 -- Gehört nach:  StarterPlayer › StarterPlayerScripts  ›  LocalScript
 -- Den GANZEN Text hineinkopieren (alten Inhalt vorher löschen).
 -- ================================================================
-local __BUILD = "23.12. 15:23 #42a4e5"
+local __BUILD = "23.12. 15:29 #0354db"
 
 -- Fehleranzeige auf dem Bildschirm (damit man Probleme ohne Output-Fenster sieht)
 local __REPORT
@@ -4207,10 +4207,15 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = __VFS.Shared
 local Config = require(Shared.Config)
+
+-- zuerst den schwarzen Startbildschirm zeigen (noch bevor der Server bereit ist)
+local UI = require(script.Parent.UI)
+UI.init()
+UI.setHUDVisible(false)
+UI.welcome()
+
 local Remotes = require(Shared.Remotes)
 local Sounds = require(Shared.Sounds)
-
-local UI = require(script.Parent.UI)
 local Controls = require(script.Parent.Controls)
 local Atmosphere = require(script.Parent.Atmosphere)
 local Jumpscare = require(script.Parent.Jumpscare)
@@ -4218,13 +4223,9 @@ local MonsterAnimator = require(script.Parent.MonsterAnimator)
 
 local player = Players.LocalPlayer
 
-UI.init()
 Controls.start()
 Atmosphere.start(UI, Controls)
 MonsterAnimator.start()
-UI.setHUDVisible(false)
-UI.welcome()
-
 -- Version anzeigen
 local function showVersion()
 	UI.version(ReplicatedStorage:GetAttribute("AbwaertsBuild"))

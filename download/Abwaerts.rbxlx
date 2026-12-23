@@ -6641,10 +6641,15 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+
+-- zuerst den schwarzen Startbildschirm zeigen (noch bevor der Server bereit ist)
+local UI = require(script.Parent.UI)
+UI.init()
+UI.setHUDVisible(false)
+UI.welcome()
+
 local Remotes = require(Shared.Remotes)
 local Sounds = require(Shared.Sounds)
-
-local UI = require(script.Parent.UI)
 local Controls = require(script.Parent.Controls)
 local Atmosphere = require(script.Parent.Atmosphere)
 local Jumpscare = require(script.Parent.Jumpscare)
@@ -6652,13 +6657,9 @@ local MonsterAnimator = require(script.Parent.MonsterAnimator)
 
 local player = Players.LocalPlayer
 
-UI.init()
 Controls.start()
 Atmosphere.start(UI, Controls)
 MonsterAnimator.start()
-UI.setHUDVisible(false)
-UI.welcome()
-
 -- Version anzeigen
 local function showVersion()
 	UI.version(ReplicatedStorage:GetAttribute("AbwaertsBuild"))

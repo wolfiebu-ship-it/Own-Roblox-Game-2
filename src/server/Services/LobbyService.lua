@@ -167,6 +167,7 @@ local function tick(state, dt)
 			max = Config.MaxParty,
 			capacity = state.capacity,
 			isHost = p == state.host,
+			cab = state.cab,
 			host = state.host and state.host.DisplayName or "",
 			names = names,
 		})
@@ -178,6 +179,22 @@ end
 
 -- Befehle vom Ersten im Aufzug: Personenzahl wählen / sofort starten
 local function onCommand(player, cmd, value)
+	-- Aussteigen: vor den Aufzug setzen (jeder darf das)
+	if cmd == "leave" then
+		for _, state in ipairs(cabs) do
+			if state.joined[player] and not state.busy then
+				state.joined[player] = nil
+				if state.host == player then
+					state.host = nil
+				end
+				local exit = state.cab:FindFirstChild("Zone").CFrame * CFrame.new(0, -1.5, -12)
+				PlayerService.teleport(player, CFrame.lookAt(exit.Position, exit.Position + exit.LookVector))
+				Remotes.ElevatorUI:FireClient(player, nil)
+				return
+			end
+		end
+		return
+	end
 	for _, state in ipairs(cabs) do
 		if state.host == player and not state.busy then
 			if cmd == "capacity" and type(value) == "number" then

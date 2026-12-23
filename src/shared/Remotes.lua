@@ -41,7 +41,11 @@ if RunService:IsServer() then
 else
 	folder = ReplicatedStorage:WaitForChild("Remotes")
 	for _, name in ipairs(NAMES) do
-		Remotes[name] = folder:WaitForChild(name)
+		local ev = folder:WaitForChild(name, 15)
+		if not ev then
+			error("Verbindung '" .. name .. "' fehlt: Server- und Client-Code passen nicht zusammen. Bitte BEIDE Skripte neu kopieren!", 0)
+		end
+		Remotes[name] = ev
 	end
 end
 

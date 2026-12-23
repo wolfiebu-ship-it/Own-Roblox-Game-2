@@ -1,8 +1,10 @@
 -- ================================================================
 -- ABWÄRTS – Hotel Morgenrot  ·  CLIENT-LocalScript
+-- Version: 23.12. 14:17 #71734d
 -- Gehört nach:  StarterPlayer › StarterPlayerScripts  ›  LocalScript
 -- Den GANZEN Text hineinkopieren (alten Inhalt vorher löschen).
 -- ================================================================
+local __BUILD = "23.12. 14:17 #71734d"
 
 -- Fehleranzeige auf dem Bildschirm (damit man Probleme ohne Output-Fenster sieht)
 local __REPORT
@@ -125,6 +127,19 @@ do
 	__VFS = { node = node, require = vrequire, define = function(path, fn) rawset(node(path), "__fn", fn) end }
 	__VFS.Shared = node({ "Shared" })
 end
+
+-- Passen Server- und Client-Code zusammen?
+task.spawn(function()
+	local RS = game:GetService("ReplicatedStorage")
+	local t0 = os.clock()
+	while RS:GetAttribute("AbwaertsBuild") == nil and os.clock() - t0 < 15 do
+		task.wait(0.5)
+	end
+	local serverBuild = RS:GetAttribute("AbwaertsBuild")
+	if serverBuild ~= __BUILD then
+		__REPORT("Server-Code (Version " .. tostring(serverBuild) .. ") und Client-Code (Version " .. __BUILD .. ") passen nicht zusammen! Bitte BEIDE Skripte neu kopieren.", true)
+	end
+end)
 
 -- ---------------- Shared/Build/Elevator ----------------
 __VFS.define({"Shared", "Build", "Elevator"}, function(script, require)
@@ -3115,7 +3130,11 @@ if RunService:IsServer() then
 else
 	folder = ReplicatedStorage:WaitForChild("Remotes")
 	for _, name in ipairs(NAMES) do
-		Remotes[name] = folder:WaitForChild(name)
+		local ev = folder:WaitForChild(name, 15)
+		if not ev then
+			error("Verbindung '" .. name .. "' fehlt: Server- und Client-Code passen nicht zusammen. Bitte BEIDE Skripte neu kopieren!", 0)
+		end
+		Remotes[name] = ev
 	end
 end
 
@@ -4004,12 +4023,50 @@ Remotes.State.OnClientEvent:Connect(function(s)
 	UI.setDepart(s.depart)
 end)
 
+-- Unsichtbare Wand an der Aufzugtür: wer drin ist, bleibt drin,
+-- bis er auf AUSSTEIGEN drückt (nur für den eigenen Spieler)
+local barrier = nil
+local function setBarrier(cab)
+	if not cab then
+		if barrier then
+			barrier:Destroy()
+			barrier = nil
+		end
+		return
+	end
+	if barrier and barrier:GetAttribute("Cab") == cab:GetFullName() then
+		return
+	end
+	if barrier then
+		barrier:Destroy()
+	end
+	local zone = cab:FindFirstChild("Zone")
+	if not zone then
+		return
+	end
+	local b = Instance.new("Part")
+	b.Name = "AufzugWand"
+	b.Anchored = true
+	b.CanQuery = false
+	b.CanTouch = false
+	b.Transparency = 1
+	b.Size = Vector3.new(zone.Size.X + 2, 14, 0.6)
+	b.CFrame = zone.CFrame * CFrame.new(0, 2, -zone.Size.Z / 2 - 0.6)
+	b:SetAttribute("Cab", cab:GetFullName())
+	b.Parent = workspace
+	barrier = b
+end
+
 UI.onElevatorCmd = function(cmd, value)
 	Sounds.play("UIClick", workspace.CurrentCamera)
+	if cmd == "leave" then
+		setBarrier(nil)
+	end
 	Remotes.ElevatorCmd:FireServer(cmd, value)
 end
 
 Remotes.ElevatorUI.OnClientEvent:Connect(function(data)
+	setBarrier(data and data.cab or nil)
 	UI.elevator(data)
 end)
 
@@ -4463,6 +4520,23 @@ function UI.init()
 			UI.onElevatorCmd("start")
 		end
 	end)
+	refs.eleLeave = new("TextButton", {
+		Name = "Leave",
+		Size = UDim2.fromOffset(150, 30),
+		Position = UDim2.new(0.5, -75, 1, 8),
+		BackgroundColor3 = Color3.fromRGB(30, 30, 30),
+		Text = "✖  AUSSTEIGEN",
+		TextColor3 = Color3.fromRGB(235, 225, 200),
+		Font = Enum.Font.Arcade,
+		TextScaled = true,
+	}, ele)
+	new("UICorner", { CornerRadius = UDim.new(0, 6) }, refs.eleLeave)
+	new("UIStroke", { Color = Color3.fromRGB(196, 140, 60), Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, refs.eleLeave)
+	refs.eleLeave.MouseButton1Click:Connect(function()
+		if UI.onElevatorCmd then
+			UI.onElevatorCmd("leave")
+		end
+	end)
 	refs.eleRow = row
 	refs.ele = ele
 
@@ -4647,7 +4721,7 @@ function UI.elevator(data)
 			b.TextColor3 = chosen and Color3.fromRGB(20, 8, 4) or Color3.fromRGB(255, 220, 160)
 		end
 	else
-		refs.eleTitle.Text = cap and ("Warte auf die anderen ...  (Aussteigen: einfach rausgehen)") or (tostring(data.host) .. " wählt die Personenzahl ...")
+		refs.eleTitle.Text = cap and "Warte auf die anderen ..." or (tostring(data.host) .. " wählt die Personenzahl ...")
 	end
 end
 
@@ -4739,7 +4813,7 @@ end, function(e)
 	return tostring(e) .. "\n" .. debug.traceback("", 2):sub(1, 400)
 end)
 if ok then
-	__REPORT("ABWÄRTS CLIENT läuft ✓", false)
+	__REPORT("ABWÄRTS CLIENT läuft ✓  (Version " .. __BUILD .. ")", false)
 	-- grüne Statusanzeige nach ein paar Sekunden ausblenden
 	task.delay(10, function()
 		__REPORT("", false)

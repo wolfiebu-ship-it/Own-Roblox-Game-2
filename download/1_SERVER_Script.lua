@@ -1,8 +1,10 @@
 -- ================================================================
 -- ABWÄRTS – Hotel Morgenrot  ·  SERVER-Script
+-- Version: 23.12. 14:17 #71734d
 -- Gehört nach:  ServerScriptService  ›  Script (normales Script)
 -- Den GANZEN Text hineinkopieren (alten Inhalt vorher löschen).
 -- ================================================================
+local __BUILD = "23.12. 14:17 #71734d"
 
 -- Fehleranzeige auf dem Bildschirm (damit man Probleme ohne Output-Fenster sieht)
 local __REPORT
@@ -125,6 +127,7 @@ do
 	__VFS = { node = node, require = vrequire, define = function(path, fn) rawset(node(path), "__fn", fn) end }
 	__VFS.Shared = node({ "Shared" })
 end
+game:GetService("ReplicatedStorage"):SetAttribute("AbwaertsBuild", __BUILD)
 
 -- Spiel-Einstellungen (werden beim Start gesetzt)
 do
@@ -3158,7 +3161,11 @@ if RunService:IsServer() then
 else
 	folder = ReplicatedStorage:WaitForChild("Remotes")
 	for _, name in ipairs(NAMES) do
-		Remotes[name] = folder:WaitForChild(name)
+		local ev = folder:WaitForChild(name, 15)
+		if not ev then
+			error("Verbindung '" .. name .. "' fehlt: Server- und Client-Code passen nicht zusammen. Bitte BEIDE Skripte neu kopieren!", 0)
+		end
+		Remotes[name] = ev
 	end
 end
 
@@ -4377,6 +4384,7 @@ local function tick(state, dt)
 			max = Config.MaxParty,
 			capacity = state.capacity,
 			isHost = p == state.host,
+			cab = state.cab,
 			host = state.host and state.host.DisplayName or "",
 			names = names,
 		})
@@ -4388,6 +4396,22 @@ end
 
 -- Befehle vom Ersten im Aufzug: Personenzahl wählen / sofort starten
 local function onCommand(player, cmd, value)
+	-- Aussteigen: vor den Aufzug setzen (jeder darf das)
+	if cmd == "leave" then
+		for _, state in ipairs(cabs) do
+			if state.joined[player] and not state.busy then
+				state.joined[player] = nil
+				if state.host == player then
+					state.host = nil
+				end
+				local exit = state.cab:FindFirstChild("Zone").CFrame * CFrame.new(0, -1.5, -12)
+				PlayerService.teleport(player, CFrame.lookAt(exit.Position, exit.Position + exit.LookVector))
+				Remotes.ElevatorUI:FireClient(player, nil)
+				return
+			end
+		end
+		return
+	end
 	for _, state in ipairs(cabs) do
 		if state.host == player and not state.busy then
 			if cmd == "capacity" and type(value) == "number" then
@@ -5630,7 +5654,7 @@ end, function(e)
 	return tostring(e) .. "\n" .. debug.traceback("", 2):sub(1, 400)
 end)
 if ok then
-	__REPORT("ABWÄRTS SERVER läuft ✓", false)
+	__REPORT("ABWÄRTS SERVER läuft ✓  (Version " .. __BUILD .. ")", false)
 	-- grüne Statusanzeige nach ein paar Sekunden ausblenden
 	task.delay(10, function()
 		__REPORT("", false)

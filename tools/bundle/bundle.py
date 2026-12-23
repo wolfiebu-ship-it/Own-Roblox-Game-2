@@ -1,5 +1,5 @@
 """Packt alle Module in EIN Script (Server) und EIN LocalScript (Client) zum Kopieren."""
-import os, sys
+import os, sys, time, hashlib
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 
@@ -149,6 +149,15 @@ do
 end
 '''
 
+def build_id():
+    h = hashlib.sha1()
+    for top in ("shared", "server", "client"):
+        for path, src in collect(top):
+            h.update("/".join(path).encode()); h.update(src.encode())
+    return time.strftime("%d.%m. %H:%M", time.gmtime()) + " #" + h.hexdigest()[:6]
+
+BUILD = None
+
 def build(kind):
     mods = collect("shared") + collect(kind)
     entry = None
@@ -158,11 +167,30 @@ def build(kind):
              else "StarterPlayer › StarterPlayerScripts  ›  LocalScript")
     lines.append(f"""-- ================================================================
 -- ABWÄRTS – Hotel Morgenrot  ·  {title}
+-- Version: {BUILD}
 -- Gehört nach:  {where}
 -- Den GANZEN Text hineinkopieren (alten Inhalt vorher löschen).
 -- ================================================================
 """)
+    lines.append(f'local __BUILD = "{BUILD}"\n')
     lines.append(PRELUDE)
+    if kind == "server":
+        lines.append('game:GetService("ReplicatedStorage"):SetAttribute("AbwaertsBuild", __BUILD)\n')
+    else:
+        lines.append(r'''
+-- Passen Server- und Client-Code zusammen?
+task.spawn(function()
+	local RS = game:GetService("ReplicatedStorage")
+	local t0 = os.clock()
+	while RS:GetAttribute("AbwaertsBuild") == nil and os.clock() - t0 < 15 do
+		task.wait(0.5)
+	end
+	local serverBuild = RS:GetAttribute("AbwaertsBuild")
+	if serverBuild ~= __BUILD then
+		__REPORT("Server-Code (Version " .. tostring(serverBuild) .. ") und Client-Code (Version " .. __BUILD .. ") passen nicht zusammen! Bitte BEIDE Skripte neu kopieren.", true)
+	end
+end)
+''')
     if kind == "server":
         lines.append(r'''
 -- Spiel-Einstellungen (werden beim Start gesetzt)
@@ -226,7 +254,7 @@ end, function(e)
 	return tostring(e) .. "\\n" .. debug.traceback("", 2):sub(1, 400)
 end)
 if ok then
-	__REPORT("ABWÄRTS {side} läuft ✓", false)
+	__REPORT("ABWÄRTS {side} läuft ✓  (Version " .. __BUILD .. ")", false)
 	-- grüne Statusanzeige nach ein paar Sekunden ausblenden
 	task.delay(10, function()
 		__REPORT("", false)
@@ -237,6 +265,7 @@ end
 ''')
     return "".join(lines)
 
+BUILD = build_id()
 outdir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "download")
 os.makedirs(outdir, exist_ok=True)
 for kind, fname in (("server", "1_SERVER_Script.lua"), ("client", "2_CLIENT_LocalScript.lua")):

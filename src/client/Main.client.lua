@@ -76,12 +76,50 @@ Remotes.State.OnClientEvent:Connect(function(s)
 	UI.setDepart(s.depart)
 end)
 
+-- Unsichtbare Wand an der Aufzugtür: wer drin ist, bleibt drin,
+-- bis er auf AUSSTEIGEN drückt (nur für den eigenen Spieler)
+local barrier = nil
+local function setBarrier(cab)
+	if not cab then
+		if barrier then
+			barrier:Destroy()
+			barrier = nil
+		end
+		return
+	end
+	if barrier and barrier:GetAttribute("Cab") == cab:GetFullName() then
+		return
+	end
+	if barrier then
+		barrier:Destroy()
+	end
+	local zone = cab:FindFirstChild("Zone")
+	if not zone then
+		return
+	end
+	local b = Instance.new("Part")
+	b.Name = "AufzugWand"
+	b.Anchored = true
+	b.CanQuery = false
+	b.CanTouch = false
+	b.Transparency = 1
+	b.Size = Vector3.new(zone.Size.X + 2, 14, 0.6)
+	b.CFrame = zone.CFrame * CFrame.new(0, 2, -zone.Size.Z / 2 - 0.6)
+	b:SetAttribute("Cab", cab:GetFullName())
+	b.Parent = workspace
+	barrier = b
+end
+
 UI.onElevatorCmd = function(cmd, value)
 	Sounds.play("UIClick", workspace.CurrentCamera)
+	if cmd == "leave" then
+		setBarrier(nil)
+	end
 	Remotes.ElevatorCmd:FireServer(cmd, value)
 end
 
 Remotes.ElevatorUI.OnClientEvent:Connect(function(data)
+	setBarrier(data and data.cab or nil)
 	UI.elevator(data)
 end)
 

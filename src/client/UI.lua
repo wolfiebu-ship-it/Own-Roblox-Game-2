@@ -263,6 +263,23 @@ function UI.init()
 			UI.onElevatorCmd("start")
 		end
 	end)
+	refs.eleLeave = new("TextButton", {
+		Name = "Leave",
+		Size = UDim2.fromOffset(150, 30),
+		Position = UDim2.new(0.5, -75, 1, 8),
+		BackgroundColor3 = Color3.fromRGB(30, 30, 30),
+		Text = "✖  AUSSTEIGEN",
+		TextColor3 = Color3.fromRGB(235, 225, 200),
+		Font = Enum.Font.Arcade,
+		TextScaled = true,
+	}, ele)
+	new("UICorner", { CornerRadius = UDim.new(0, 6) }, refs.eleLeave)
+	new("UIStroke", { Color = Color3.fromRGB(196, 140, 60), Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, refs.eleLeave)
+	refs.eleLeave.MouseButton1Click:Connect(function()
+		if UI.onElevatorCmd then
+			UI.onElevatorCmd("leave")
+		end
+	end)
 	refs.eleRow = row
 	refs.ele = ele
 
@@ -447,7 +464,7 @@ function UI.elevator(data)
 			b.TextColor3 = chosen and Color3.fromRGB(20, 8, 4) or Color3.fromRGB(255, 220, 160)
 		end
 	else
-		refs.eleTitle.Text = cap and ("Warte auf die anderen ...  (Aussteigen: einfach rausgehen)") or (tostring(data.host) .. " wählt die Personenzahl ...")
+		refs.eleTitle.Text = cap and "Warte auf die anderen ..." or (tostring(data.host) .. " wählt die Personenzahl ...")
 	end
 end
 

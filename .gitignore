@@ -1,0 +1,4 @@
+*.rbxl.lock
+*.rbxlx.lock
+build/
+__pycache__/

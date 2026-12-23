@@ -1,0 +1,47 @@
+{
+  "name": "Abwaerts",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": { "$path": "src/shared" }
+    },
+    "ServerScriptService": {
+      "Server": { "$path": "src/server" }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "CameraMaxZoomDistance": 14,
+        "CharacterWalkSpeed": 12,
+        "CharacterJumpPower": 36
+      },
+      "StarterPlayerScripts": {
+        "Client": { "$path": "src/client" }
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Technology": "Future",
+        "ClockTime": 0,
+        "Brightness": 0,
+        "Ambient": [0.03, 0.03, 0.04],
+        "OutdoorAmbient": [0.02, 0.02, 0.03],
+        "GlobalShadows": true,
+        "EnvironmentDiffuseScale": 0,
+        "EnvironmentSpecularScale": 0.4,
+        "FogColor": [0.0, 0.0, 0.0],
+        "FogEnd": 400
+      }
+    },
+    "Players": {
+      "$properties": {
+        "CharacterAutoLoads": false,
+        "RespawnTime": 3
+      }
+    },
+    "SoundService": {
+      "$properties": {
+        "AmbientReverb": "Hallway"
+      }
+    }
+  }
+}

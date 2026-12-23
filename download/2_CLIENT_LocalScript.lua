@@ -4,6 +4,77 @@
 -- Den GANZEN Text hineinkopieren (alten Inhalt vorher löschen).
 -- ================================================================
 
+-- Fehleranzeige auf dem Bildschirm (damit man Probleme ohne Output-Fenster sieht)
+local __REPORT
+do
+	local Players = game:GetService("Players")
+	local RunService = game:GetService("RunService")
+	local side = RunService:IsServer() and "SERVER" or "CLIENT"
+	local lines = {}
+	local function guiFor(pg)
+		local g = pg:FindFirstChild("AbwaertsStatus_" .. side)
+		if not g then
+			g = Instance.new("ScreenGui")
+			g.Name = "AbwaertsStatus_" .. side
+			g.ResetOnSpawn = false
+			g.DisplayOrder = 1000
+			g.IgnoreGuiInset = true
+			local t = Instance.new("TextLabel")
+			t.Name = "Text"
+			t.BackgroundColor3 = Color3.new(0, 0, 0)
+			t.BackgroundTransparency = 0.25
+			t.TextColor3 = Color3.new(1, 1, 1)
+			t.Font = Enum.Font.Code
+			t.TextSize = 15
+			t.TextWrapped = true
+			t.TextXAlignment = Enum.TextXAlignment.Left
+			t.TextYAlignment = Enum.TextYAlignment.Top
+			t.AutomaticSize = Enum.AutomaticSize.Y
+			t.Size = UDim2.new(0.6, 0, 0, 20)
+			t.Position = side == "SERVER" and UDim2.new(0.2, 0, 0, 60) or UDim2.new(0.2, 0, 0.55, 0)
+			t.Parent = g
+			g.Parent = pg
+		end
+		return g.Text
+	end
+	local function render()
+		local text = table.concat(lines, "\n")
+		local function apply(p)
+			local pg = p:FindFirstChildOfClass("PlayerGui") or p:WaitForChild("PlayerGui", 10)
+			if pg then
+				local label = guiFor(pg)
+				label.Text = text
+				label.Visible = text:match("%S") ~= nil
+				label.TextColor3 = (#lines > 1) and Color3.fromRGB(255, 90, 80) or Color3.fromRGB(140, 255, 150)
+			end
+		end
+		if side == "SERVER" then
+			for _, p in ipairs(Players:GetPlayers()) do task.spawn(apply, p) end
+		else
+			task.spawn(apply, Players.LocalPlayer)
+		end
+	end
+	if side == "SERVER" then
+		Players.PlayerAdded:Connect(function() task.wait(1) render() end)
+	end
+	__REPORT = function(msg, isError)
+		if isError then
+			warn("[ABWÄRTS " .. side .. "] " .. msg)
+			if #lines < 6 then
+				table.insert(lines, "FEHLER (" .. side .. "): " .. msg)
+			end
+		else
+			lines[1] = msg
+		end
+		render()
+	end
+	lines[1] = "ABWÄRTS " .. side .. " startet ..."
+	game:GetService("ScriptContext").Error:Connect(function(message, trace)
+		__REPORT(tostring(message) .. "\n" .. tostring(trace):sub(1, 300), true)
+	end)
+	render()
+end
+
 -- Virtuelles Dateisystem: ersetzt ModuleScripts, damit alles in EIN Skript passt.
 local __VFS
 do
@@ -4421,4 +4492,17 @@ return UI
 end)
 
 -- Start
-__VFS.require(__VFS.node({"Client", "Main"}))
+local ok, err = xpcall(function()
+	__VFS.require(__VFS.node({"Client", "Main"}))
+end, function(e)
+	return tostring(e) .. "\n" .. debug.traceback("", 2):sub(1, 400)
+end)
+if ok then
+	__REPORT("ABWÄRTS CLIENT läuft ✓", false)
+	-- grüne Statusanzeige nach ein paar Sekunden ausblenden
+	task.delay(10, function()
+		__REPORT("", false)
+	end)
+else
+	__REPORT(err, true)
+end

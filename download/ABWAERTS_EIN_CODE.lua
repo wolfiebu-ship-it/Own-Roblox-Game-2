@@ -1,6 +1,6 @@
 -- ============================================================
 -- ABWÄRTS – Hotel Morgenrot  ·  INSTALLER (ein einziger Code)
--- Version: 23.12. 15:29 #e55033
+-- Version: 23.12. 15:35 #d6b717
 --
 -- 1. Studio: Spiel STOPPEN (nicht im Play-Modus!)
 -- 2. Ansicht › Befehlsleiste (View › Command Bar)
@@ -63,7 +63,7 @@ local function add(containerName, path, name, className, source)
 end
 
 -- Einstellungen
-RS:SetAttribute("AbwaertsBuild", "23.12. 15:29 #e55033")
+RS:SetAttribute("AbwaertsBuild", "23.12. 15:35 #d6b717")
 local Players = game:GetService("Players")
 Players.CharacterAutoLoads = false
 Players.RespawnTime = 3
@@ -623,7 +623,7 @@ ensureLamp()
 local hum=humanoid()
 local run=inRun()
 player.CameraMode=Enum.CameraMode.Classic
-player.CameraMinZoomDistance=os.clock()<Controls.zoomHoldUntil and 8 or 0.5
+player.CameraMinZoomDistance=os.clock()<Controls.zoomHoldUntil and 7 or 0.5
 player.CameraMaxZoomDistance=run and 12 or 16
 local moving=hum and hum.MoveDirection.Magnitude>0.1
 local sprinting=run and wantSprint and moving and not exhausted and not crouching and stamina>0
@@ -2787,7 +2787,7 @@ local Remotes=require(ReplicatedStorage.Shared.Remotes)
 local PlayerService={}
 local pendingSpawn={}
 PlayerService.onDied=nil
-PlayerService.lobbySpawn=CFrame.new(0,4,30)
+PlayerService.lobbySpawn=CFrame.new(0,4,20)
 local store
 pcall(function()
 store=DataStoreService:GetDataStore("Abwaerts_v1")
@@ -5128,9 +5128,9 @@ end
 for k=0,4 do
 U.part(door,"Plank",V(16,1.2,0.5),C(0,2.5+k*2.4,HZ - 1.0)*CFrame.Angles(0,0,rad((k%2==0 and 1 or -1)*rng:float(6,16))),Color3.fromRGB(86,64,40),"WoodPlanks")
 end
-U.part(door,"Chain",V(14,0.35,0.35),C(0,7,HZ - 1.4)*CFrame.Angles(0,0,rad(25)),Palette.SteelDark,"Metal",{CanCollide=false})
-U.part(door,"Chain2",V(14,0.35,0.35),C(0,7,HZ - 1.45)*CFrame.Angles(0,0,rad(-25)),Palette.SteelDark,"Metal",{CanCollide=false})
-U.part(door,"Lock",V(1.2,1.5,0.6),C(0,7,HZ - 1.6),Palette.Rust,"CorrodedMetal",{CanCollide=false})
+U.part(door,"Chain",V(14,0.35,0.35),C(0,7,HZ - 1.4)*CFrame.Angles(0,0,rad(25)),Palette.SteelDark,"Metal",{CanCollide=true})
+U.part(door,"Chain2",V(14,0.35,0.35),C(0,7,HZ - 1.45)*CFrame.Angles(0,0,rad(-25)),Palette.SteelDark,"Metal",{CanCollide=true})
+U.part(door,"Lock",V(1.2,1.5,0.6),C(0,7,HZ - 1.6),Palette.Rust,"CorrodedMetal",{CanCollide=true})
 local closed=U.part(door,"ClosedSign",V(5,1.6,0.2),C(0,11.5,HZ - 1.4)*CFrame.Angles(0,0,rad(-6)),Palette.Paper,"SmoothPlastic",{CanCollide=false})
 U.sign(closed,Enum.NormalId.Front,"GESCHLOSSEN SEIT 1987",Color3.fromRGB(110,10,10),Enum.Font.SpecialElite,{LightInfluence=1})
 luggageCart(deco,C(14,0,32)*CFrame.Angles(0,rad(20),0),rng)
@@ -5157,7 +5157,7 @@ Props.crates(stairs,C(-45,10,-31),rng)
 local spawn=Instance.new("SpawnLocation")
 spawn.Name="LobbySpawn"
 spawn.Size=V(10,0.2,6)
-spawn.CFrame=C(0,0.1,30)*CFrame.Angles(0,0,0)
+spawn.CFrame=C(0,0.1,20)*CFrame.Angles(0,0,0)
 spawn.Anchored=true
 spawn.CanCollide=false
 spawn.Transparency=1
@@ -6661,4 +6661,4 @@ end
 return Sounds
 ]===])
 
-print(string.format("ABWÄRTS installiert (Version 23.12. 15:29 #e55033): %d Skripte angelegt, %d alte entfernt. Jetzt auf Play drücken!", count, removed))
+print(string.format("ABWÄRTS installiert (Version 23.12. 15:35 #d6b717): %d Skripte angelegt, %d alte entfernt. Jetzt auf Play drücken!", count, removed))

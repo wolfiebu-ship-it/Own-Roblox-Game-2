@@ -199,6 +199,12 @@ do
 		ambient = 0.012,
 		exposure = 0.4,
 	})
+	writeScene("lobby_spawn", { holder }, {
+		title = "Erster Blick nach dem Spawnen",
+		camera = cam(V(0, 8.5, 27), V(0, 5.5, -20), 70),
+		ambient = 0.012,
+		exposure = 0.4,
+	})
 	writeScene("lobby_elevators", { holder }, {
 		title = "Die Aufzüge",
 		camera = cam(V(4, 6.5, -10), V(16, 6, -44), 62),

@@ -523,9 +523,9 @@ function Lobby.build(parent, seed)
 	for k = 0, 4 do
 		U.part(door, "Plank", V(16, 1.2, 0.5), C(0, 2.5 + k * 2.4, HZ - 1.0) * CFrame.Angles(0, 0, rad((k % 2 == 0 and 1 or -1) * rng:float(6, 16))), Color3.fromRGB(86, 64, 40), "WoodPlanks")
 	end
-	U.part(door, "Chain", V(14, 0.35, 0.35), C(0, 7, HZ - 1.4) * CFrame.Angles(0, 0, rad(25)), Palette.SteelDark, "Metal", { CanCollide = false })
-	U.part(door, "Chain2", V(14, 0.35, 0.35), C(0, 7, HZ - 1.45) * CFrame.Angles(0, 0, rad(-25)), Palette.SteelDark, "Metal", { CanCollide = false })
-	U.part(door, "Lock", V(1.2, 1.5, 0.6), C(0, 7, HZ - 1.6), Palette.Rust, "CorrodedMetal", { CanCollide = false })
+	U.part(door, "Chain", V(14, 0.35, 0.35), C(0, 7, HZ - 1.4) * CFrame.Angles(0, 0, rad(25)), Palette.SteelDark, "Metal", { CanCollide = true })
+	U.part(door, "Chain2", V(14, 0.35, 0.35), C(0, 7, HZ - 1.45) * CFrame.Angles(0, 0, rad(-25)), Palette.SteelDark, "Metal", { CanCollide = true })
+	U.part(door, "Lock", V(1.2, 1.5, 0.6), C(0, 7, HZ - 1.6), Palette.Rust, "CorrodedMetal", { CanCollide = true })
 	local closed = U.part(door, "ClosedSign", V(5, 1.6, 0.2), C(0, 11.5, HZ - 1.4) * CFrame.Angles(0, 0, rad(-6)), Palette.Paper, "SmoothPlastic", { CanCollide = false })
 	U.sign(closed, Enum.NormalId.Front, "GESCHLOSSEN SEIT 1987", Color3.fromRGB(110, 10, 10), Enum.Font.SpecialElite, { LightInfluence = 1 })
 	luggageCart(deco, C(14, 0, 32) * CFrame.Angles(0, rad(20), 0), rng)
@@ -558,7 +558,7 @@ function Lobby.build(parent, seed)
 	local spawn = Instance.new("SpawnLocation")
 	spawn.Name = "LobbySpawn"
 	spawn.Size = V(10, 0.2, 6)
-	spawn.CFrame = C(0, 0.1, 30) * CFrame.Angles(0, 0, 0)
+	spawn.CFrame = C(0, 0.1, 20) * CFrame.Angles(0, 0, 0) -- weit genug von der Eingangstür, damit die Kamera frei ist
 	spawn.Anchored = true
 	spawn.CanCollide = false
 	spawn.Transparency = 1

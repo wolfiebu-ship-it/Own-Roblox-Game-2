@@ -15,7 +15,7 @@ local PlayerService = {}
 local pendingSpawn = {}
 -- Callback, wenn ein Spieler stirbt: function(player)
 PlayerService.onDied = nil
-PlayerService.lobbySpawn = CFrame.new(0, 4, 30)
+PlayerService.lobbySpawn = CFrame.new(0, 4, 20)
 
 local store
 pcall(function()

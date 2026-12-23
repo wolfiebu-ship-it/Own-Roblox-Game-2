@@ -130,7 +130,7 @@ function Controls.start()
 		-- frei zoombar (Mausrad / I und O): ganz nah = Ego-Sicht, weiter weg = Third Person
 		player.CameraMode = Enum.CameraMode.Classic
 		-- direkt nach dem Spawnen kurz etwas Abstand, damit man sich selbst sieht
-		player.CameraMinZoomDistance = os.clock() < Controls.zoomHoldUntil and 8 or 0.5
+		player.CameraMinZoomDistance = os.clock() < Controls.zoomHoldUntil and 7 or 0.5
 		player.CameraMaxZoomDistance = run and 12 or 16
 
 		-- Bewegung / Ausdauer

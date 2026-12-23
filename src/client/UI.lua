@@ -201,7 +201,7 @@ function UI.init()
 	refs.eleCount = label(ele, {
 		Size = UDim2.new(0, 200, 0, 66),
 		Position = UDim2.fromOffset(14, 30),
-		Font = Enum.Font.Arcade,
+		Font = Enum.Font.Creepster,
 		TextColor3 = Color3.fromRGB(255, 200, 90),
 		TextStrokeTransparency = 0.3,
 		TextStrokeColor3 = Color3.fromRGB(140, 30, 0),
@@ -210,7 +210,7 @@ function UI.init()
 	refs.eleTime = label(ele, {
 		Size = UDim2.new(0, 220, 0, 66),
 		Position = UDim2.new(1, -234, 0, 30),
-		Font = Enum.Font.Arcade,
+		Font = Enum.Font.Creepster,
 		TextColor3 = Color3.fromRGB(255, 90, 60),
 		TextStrokeTransparency = 0.3,
 		TextXAlignment = Enum.TextXAlignment.Right,
@@ -232,7 +232,7 @@ function UI.init()
 			BackgroundColor3 = Color3.fromRGB(40, 20, 14),
 			Text = tostring(n),
 			TextColor3 = Color3.fromRGB(255, 220, 160),
-			Font = Enum.Font.Arcade,
+			Font = Enum.Font.Creepster,
 			TextScaled = true,
 			AutoButtonColor = true,
 			LayoutOrder = n,
@@ -253,7 +253,7 @@ function UI.init()
 		BackgroundColor3 = Color3.fromRGB(150, 24, 18),
 		Text = "▶  STARTEN",
 		TextColor3 = Color3.new(1, 1, 1),
-		Font = Enum.Font.Arcade,
+		Font = Enum.Font.Creepster,
 		TextScaled = true,
 	}, ele)
 	new("UICorner", { CornerRadius = UDim.new(0, 6) }, refs.eleStart)
@@ -270,7 +270,7 @@ function UI.init()
 		BackgroundColor3 = Color3.fromRGB(30, 30, 30),
 		Text = "✖  AUSSTEIGEN",
 		TextColor3 = Color3.fromRGB(235, 225, 200),
-		Font = Enum.Font.Arcade,
+		Font = Enum.Font.Creepster,
 		TextScaled = true,
 	}, ele)
 	new("UICorner", { CornerRadius = UDim.new(0, 6) }, refs.eleLeave)
@@ -307,6 +307,64 @@ function UI.init()
 	label(note, { Size = UDim2.new(1, -40, 0, 22), Position = UDim2.new(0, 20, 1, -36), TextColor3 = Color3.fromRGB(90, 70, 50), Text = "[E] oder Klick zum Schließen" })
 	refs.note = note
 
+	-- Puls / Herz (unten links über den Balken)
+	local heartFrame = new("Frame", {
+		Name = "Puls",
+		Size = UDim2.fromOffset(220, 44),
+		Position = UDim2.new(0, 20, 1, -130),
+		BackgroundTransparency = 1,
+		Visible = false,
+	}, gui)
+	local heart = label(heartFrame, {
+		Size = UDim2.fromOffset(44, 44),
+		Text = "♥",
+		Font = Enum.Font.SourceSansBold,
+		TextColor3 = Color3.fromRGB(220, 20, 20),
+		TextStrokeTransparency = 0.4,
+	})
+	refs.heartScale = new("UIScale", {}, heart)
+	refs.heartBpm = label(heartFrame, {
+		Size = UDim2.fromOffset(170, 30),
+		Position = UDim2.fromOffset(50, 7),
+		Font = Enum.Font.Creepster,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = Color3.fromRGB(230, 150, 130),
+	})
+	refs.heartFrame = heartFrame
+
+	-- Todes-Menü: nochmal oder zurück in die Lobby (man wird NICHT automatisch zurückgeschickt)
+	local death = new("Frame", {
+		Name = "Tod",
+		Size = UDim2.fromOffset(460, 130),
+		Position = UDim2.new(0.5, -230, 0.5, 110),
+		BackgroundTransparency = 1,
+		Visible = false,
+		ZIndex = 20,
+	}, gui)
+	local function deathButton(text, y, color, cmd)
+		local b = new("TextButton", {
+			Size = UDim2.new(1, 0, 0, 54),
+			Position = UDim2.fromOffset(0, y),
+			BackgroundColor3 = color,
+			Text = text,
+			TextColor3 = Color3.new(1, 1, 1),
+			Font = Enum.Font.Creepster,
+			TextScaled = true,
+			ZIndex = 21,
+		}, death)
+		new("UICorner", { CornerRadius = UDim.new(0, 8) }, b)
+		new("UIStroke", { Color = Color3.fromRGB(255, 140, 90), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
+		b.MouseButton1Click:Connect(function()
+			if UI.onRunCmd then
+				UI.onRunCmd(cmd)
+			end
+		end)
+		return b
+	end
+	refs.deathRetry = deathButton("▶  NOCHMAL", 0, Color3.fromRGB(140, 20, 16), "retry")
+	deathButton("⌂  ZURÜCK ZUR LOBBY", 68, Color3.fromRGB(36, 30, 28), "lobby")
+	refs.death = death
+
 	-- Großer Zentraltext (Etage, Tod, Sieg ...)
 	local center = new("Frame", {
 		Name = "Center",
@@ -317,21 +375,21 @@ function UI.init()
 	}, gui)
 	refs.center = center
 	refs.bigTitle = label(center, {
-		Size = UDim2.new(0.8, 0, 0, 110),
-		Position = UDim2.new(0.1, 0, 0.36, 0),
+		Size = UDim2.new(0.8, 0, 0, 130),
+		Position = UDim2.new(0.1, 0, 0.5, -130),
 		Font = Enum.Font.Creepster,
 		TextColor3 = RED,
 		TextTransparency = 1,
 	})
 	refs.subTitle = label(center, {
-		Size = UDim2.new(0.7, 0, 0, 34),
-		Position = UDim2.new(0.15, 0, 0.36, 118),
+		Size = UDim2.new(0.7, 0, 0, 38),
+		Position = UDim2.new(0.15, 0, 0.5, 8),
 		TextColor3 = BONE,
 		TextTransparency = 1,
 	})
 	refs.hint = label(center, {
-		Size = UDim2.new(0.7, 0, 0, 24),
-		Position = UDim2.new(0.15, 0, 0.36, 160),
+		Size = UDim2.new(0.7, 0, 0, 26),
+		Position = UDim2.new(0.15, 0, 0.5, 56),
 		TextColor3 = DIM,
 		TextTransparency = 1,
 	})
@@ -511,6 +569,8 @@ function UI.title(big, sub, hint, opts)
 	refs.hint.Text = hint or ""
 	refs.bigTitle.TextColor3 = opts.color or RED
 	refs.bigTitle.Font = opts.font or Enum.Font.Creepster
+	refs.subTitle.Font = opts.subFont or Enum.Font.SpecialElite
+	refs.subTitle.TextColor3 = opts.subColor or BONE
 	if opts.black then
 		refs.center.BackgroundTransparency = opts.blackFrom or 0
 		tween(refs.center, opts.fadeIn or 0.6, { BackgroundTransparency = opts.blackTo or 0 })
@@ -538,12 +598,53 @@ function UI.clearTitle(fade)
 end
 
 function UI.welcome()
-	UI.title(Config.GameTitle, Config.HotelName .. "  ·  1987", "Geht zusammen in einen Aufzug (bis zu " .. Config.MaxParty .. " Spieler). Er fährt nur nach unten.", {
+	-- langsam aus dem Schwarz auftauchender Titel, bleibt lange stehen
+	local scale = refs.bigTitle:FindFirstChildOfClass("UIScale") or new("UIScale", {}, refs.bigTitle)
+	scale.Scale = 1.35
+	UI.title(Config.GameTitle, Config.HotelName .. "  ·  SEIT 1987 GESCHLOSSEN", "Geht zusammen in einen Aufzug (bis zu " .. Config.MaxParty .. " Spieler). Er fährt nur nach unten ...", {
 		black = true,
 		blackFrom = 0,
-		blackTo = 0.35,
-		hold = 6,
+		blackTo = 0.45,
+		fadeIn = 4,
+		hold = 11,
+		subFont = Enum.Font.Antique,
+		subColor = Color3.fromRGB(220, 175, 100),
 	})
+	tween(scale, 6, { Scale = 1 }, Enum.EasingStyle.Sine)
+	-- der Titel "atmet" (leichtes Flackern)
+	task.spawn(function()
+		local t0 = os.clock()
+		while os.clock() - t0 < 10 do
+			refs.bigTitle.TextTransparency = math.random() < 0.06 and 0.6 or 0
+			task.wait(0.08)
+		end
+	end)
+end
+
+-- Puls-Anzeige (unten links): sichtbar, wenn ein Monster in der Nähe ist
+function UI.pulse(fear, bpm)
+	local show = fear > 0.1
+	refs.heartFrame.Visible = show
+	if show then
+		refs.heartBpm.Text = string.format("PULS  %d", math.floor(bpm))
+		refs.heartBpm.TextColor3 = fear > 0.6 and Color3.fromRGB(255, 60, 50) or Color3.fromRGB(230, 150, 130)
+	end
+end
+
+-- ein Herzschlag: Herz springt, Bildrand blitzt rot
+function UI.beat(fear)
+	refs.heartScale.Scale = 1.45
+	tween(refs.heartScale, 0.25, { Scale = 1 })
+	refs.redTint.BackgroundTransparency = 1 - fear * 0.32
+	tween(refs.redTint, 0.35, { BackgroundTransparency = 1 - fear * 0.12 })
+end
+
+-- Menü nach dem Tod aller Spieler
+function UI.deathMenu(show, floorId)
+	refs.death.Visible = show
+	if show then
+		refs.deathRetry.Text = "▶  NOCHMAL  (" .. tostring(floorId or "?") .. ")"
+	end
 end
 
 return UI

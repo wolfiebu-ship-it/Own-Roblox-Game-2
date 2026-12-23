@@ -42,7 +42,29 @@ function RunManager:release(run)
 	end
 end
 
+-- Spieler verlässt einen Run (z. B. "Zurück zur Lobby" nach dem Tod)
+function RunManager:leave(p, run)
+	if runOf[p] == run then
+		runOf[p] = nil
+	end
+end
+
 function RunManager.start()
+	Remotes.RunCmd.OnServerEvent:Connect(function(player, cmd)
+		if cmd ~= "retry" and cmd ~= "lobby" then
+			return
+		end
+		local run = runOf[player]
+		if run then
+			local ok, err = pcall(run.command, run, player, cmd)
+			if not ok then
+				warn("Run-Befehl:", err)
+				if _G.__ABWAERTS_REPORT then
+					_G.__ABWAERTS_REPORT("Todes-Menü: " .. tostring(err), true)
+				end
+			end
+		end
+	end)
 	PlayerService.onDied = function(player)
 		local run = runOf[player]
 		if run then

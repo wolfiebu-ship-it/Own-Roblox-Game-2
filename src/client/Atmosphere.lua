@@ -26,6 +26,9 @@ local currentFloor = nil
 ---------------------------------------------------------------------------
 -- Lampen
 ---------------------------------------------------------------------------
+local monsterPos = nil -- Position des nächsten Monsters (für Lampen)
+local baseSat = -0.12
+
 local function registerLamp(model)
 	if lamps[model] then
 		return
@@ -75,7 +78,12 @@ local function updateLamps(t)
 					e.tinted = true
 				else
 					local level = 1
-					if e.flicker then
+					if monsterPos and (pivot - monsterPos).Magnitude < 30 then
+						-- in der Nähe eines Monsters spielt das Licht verrückt
+						local n = math.noise(t * 16, e.seed)
+						level = n > 0.05 and 1 or (n > -0.2 and 0.25 or 0)
+						e.lastLevel = -1
+					elseif e.flicker then
 						local n = math.noise(t * 3, e.seed)
 						if n > 0.35 then
 							level = 0
@@ -132,6 +140,7 @@ local function applyLobby()
 	Lighting.FogEnd = 160
 	Lighting.ExposureCompensation = 0.2
 	cc.Saturation = -0.12
+	baseSat = cc.Saturation
 	cc.Contrast = 0.12
 	cc.TintColor = Color3.fromRGB(255, 236, 222)
 end
@@ -150,6 +159,7 @@ local function applyFloor(index)
 	Lighting.FogEnd = def.FogEnd
 	Lighting.ExposureCompensation = 0.1
 	cc.Saturation = def.Theme == "Maw" and -0.05 or -0.3
+	baseSat = cc.Saturation
 	cc.Contrast = 0.18
 	cc.TintColor = def.Theme == "Maw" and Color3.fromRGB(255, 225, 220) or Color3.fromRGB(235, 240, 255)
 end
@@ -240,18 +250,23 @@ end
 local function nearestMonster()
 	local cpos = workspace.CurrentCamera.CFrame.Position
 	local best = math.huge
+	local bestPos = nil
 	for _, folder in ipairs(workspace:GetChildren()) do
 		local mf = folder.Name:sub(1, 4) == "Run_" and folder:FindFirstChild("Monster")
 		if mf then
 			for _, m in ipairs(mf:GetChildren()) do
 				local root = m.PrimaryPart
 				if root then
-					best = math.min(best, (root.Position - cpos).Magnitude)
+					local d = (root.Position - cpos).Magnitude
+					if d < best then
+						best = d
+						bestPos = root.Position
+					end
 				end
 			end
 		end
 	end
-	return best
+	return best, bestPos
 end
 
 ---------------------------------------------------------------------------
@@ -342,6 +357,8 @@ function Atmosphere.start(ui, controls)
 	local nextLobbyNoise = os.clock() + 6
 	local nextLobbyFigure = os.clock() + 25
 	local fearSmooth = 0
+	local nextBeat = 0
+	local nextNearWhisper = 0
 	RunService.RenderStepped:Connect(function(dt)
 		local t = os.clock()
 		updateLamps(t)
@@ -349,8 +366,10 @@ function Atmosphere.start(ui, controls)
 
 		-- Angst / Herzschlag
 		local fear = 0
+		monsterPos = nil
 		if phase == "Floor" or phase == "Dead" then
-			local d = nearestMonster()
+			local d, pos = nearestMonster()
+			monsterPos = pos
 			fear = math.clamp(1 - (d - 12) / 70, 0, 1)
 		end
 		if t < warnUntil then
@@ -358,6 +377,35 @@ function Atmosphere.start(ui, controls)
 		end
 		fearSmooth += (fear - fearSmooth) * math.min(1, dt * 3)
 		UI.fear(fearSmooth)
+		-- Puls: je näher das Monster, desto schneller schlägt das Herz
+		local bpm = 62 + fearSmooth * 118
+		UI.pulse(fearSmooth, bpm)
+		if fearSmooth > 0.1 and t >= nextBeat then
+			nextBeat = t + 60 / bpm
+			local vol = math.clamp(fearSmooth * 1.5, 0.15, 1.3)
+			local lub = Sounds.play("HeartLub", workspace.CurrentCamera)
+			if lub then
+				lub.Volume = vol
+			end
+			task.delay(0.17, function()
+				local dub = Sounds.play("HeartDub", workspace.CurrentCamera)
+				if dub then
+					dub.Volume = vol * 0.7
+				end
+			end)
+			UI.beat(fearSmooth)
+			if fearSmooth > 0.55 and Controls.shake < 0.2 then
+				Controls.kick = (Controls.kick or 0) + fearSmooth * 0.5
+			end
+		end
+		-- ganz nah: Flüstern direkt am Ohr
+		if fearSmooth > 0.72 and t > nextNearWhisper then
+			nextNearWhisper = t + math.random(6, 12)
+			Sounds.play("Whisper", workspace.CurrentCamera)
+		end
+		-- Farben werden blasser, je größer die Angst
+		cc.Saturation = baseSat - fearSmooth * 0.55
+		cc.Contrast = 0.12 + fearSmooth * 0.2
 		if heartbeat then
 			heartbeat.Volume = fearSmooth * 1.2
 			heartbeat.PlaybackSpeed = 0.9 + fearSmooth * 0.7

@@ -23,6 +23,7 @@ local exhausted = false
 local bobT = 0
 Controls.locked = false -- z. B. während eines Jumpscares
 Controls.shake = 0 -- zusätzliche Kamera-Erschütterung (0..1)
+Controls.kick = 0 -- kurzer Stoß (z. B. Herzschlag)
 
 local lampPart, lampLight
 
@@ -125,12 +126,10 @@ function Controls.start()
 		local run = inRun()
 
 		-- Kamera-Modus
-		if run then
-			player.CameraMode = Enum.CameraMode.LockFirstPerson
-		else
-			player.CameraMode = Enum.CameraMode.Classic
-			player.CameraMaxZoomDistance = 14
-		end
+		-- frei zoombar (Mausrad / I und O): ganz nah = Ego-Sicht, weiter weg = Third Person
+		player.CameraMode = Enum.CameraMode.Classic
+		player.CameraMinZoomDistance = 0.5
+		player.CameraMaxZoomDistance = run and 12 or 16
 
 		-- Bewegung / Ausdauer
 		local moving = hum and hum.MoveDirection.Magnitude > 0.1
@@ -158,7 +157,7 @@ function Controls.start()
 			local speed = hum.MoveDirection.Magnitude > 0.1 and hum.WalkSpeed or 0
 			bobT += dt * speed * 0.75
 			local amp = run and math.clamp(speed / 14, 0, 1.5) * 0.12 or 0
-			local shake = Controls.shake
+			local shake = Controls.shake + (Controls.kick or 0)
 			local sx = (math.random() - 0.5) * shake * 0.5
 			local sy = (math.random() - 0.5) * shake * 0.5
 			local targetY = (crouching and run) and -1.6 or 0
@@ -166,13 +165,21 @@ function Controls.start()
 			local y = cur.Y + (targetY - cur.Y) * math.min(1, dt * 8)
 			hum.CameraOffset = Vector3.new(math.sin(bobT) * amp * 0.6 + sx, y + math.abs(math.cos(bobT)) * amp + sy, 0)
 		end
-		local fovTarget = sprinting and 80 or 70
+		Controls.kick = math.max(0, (Controls.kick or 0) - dt * 2.5)
+		local fovTarget = (sprinting and 80 or 70) - (Controls.kick or 0) * 4
 		camera.FieldOfView += (fovTarget - camera.FieldOfView) * math.min(1, dt * 5)
 
 		-- Taschenlampe (lokal an der Kamera, mit etwas Trägheit)
 		local on = player:GetAttribute("Flashlight") == true and not player:GetAttribute("Hidden") and not Controls.locked
 		local battery = (player:GetAttribute("Battery") or 0) / Config.BatteryMax
 		local target = camera.CFrame * CFrame.new(0.6, -0.5, 0.2)
+		-- in der Third-Person-Ansicht leuchtet die Lampe vom Kopf aus in Blickrichtung
+		local char = player.Character
+		local head = char and char:FindFirstChild("Head")
+		if head and (camera.CFrame.Position - head.Position).Magnitude > 2 then
+			local from = head.Position + camera.CFrame.RightVector * 0.6 + Vector3.new(0, -0.2, 0)
+			target = CFrame.lookAt(from, from + camera.CFrame.LookVector)
+		end
 		lampPart.CFrame = lampPart.CFrame:Lerp(target, math.min(1, dt * 18))
 		local flicker = battery < 0.15 and math.random() < 0.08
 		lampLight.Enabled = on and not flicker

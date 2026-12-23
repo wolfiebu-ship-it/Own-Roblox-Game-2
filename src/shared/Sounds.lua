@@ -13,7 +13,9 @@ local Sounds = {
 	-- Atmosphäre (Client)
 	AmbientLobby = { Id = "rbxasset://sounds/action_falling.mp3", Volume = 0.55, Looped = true, Speed = 0.32, Fx = "Cave" }, -- ambient_lobby.ogg
 	AmbientDeep = { Id = "rbxasset://sounds/action_swim.mp3", Volume = 0.7, Looped = true, Speed = 0.22, Fx = "Deep" }, -- ambient_deep.ogg
-	Heartbeat = { Id = "rbxasset://sounds/action_jump_land.mp3", Volume = 0, Looped = true, Speed = 0.45, Fx = "Deep" }, -- heartbeat.ogg (Lautstärke wird dynamisch gesetzt)
+	Heartbeat = { Id = "", Volume = 0, Looped = true }, -- heartbeat.ogg (Lautstärke wird dynamisch gesetzt)
+	HeartLub = { Id = "rbxasset://sounds/action_jump_land.mp3", Volume = 1, Speed = 0.32, Fx = "Deep" }, -- Herzschlag (Puls)
+	HeartDub = { Id = "rbxasset://sounds/action_jump_land.mp3", Volume = 0.7, Speed = 0.28, Fx = "Deep" },
 	Whisper = { Id = "rbxasset://sounds/action_get_up.mp3", Volume = 0.6, Speed = 0.55, Fx = "Cave" }, -- whisper.ogg
 	Knock = { Id = "rbxasset://sounds/action_jump_land.mp3", Volume = 0.9, Speed = 0.7, Fx = "Cave" }, -- knock.ogg
 	Thunder = { Id = "rbxasset://sounds/impact_water.mp3", Volume = 0.9, Speed = 0.22, Fx = "Deep" }, -- thunder.ogg

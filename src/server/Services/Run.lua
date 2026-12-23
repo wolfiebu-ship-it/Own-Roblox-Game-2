@@ -292,6 +292,9 @@ function Run:ride(nextIndex)
 	self:phaseAll("Floor", { id = def.Id, name = def.Name, index = nextIndex, total = #Config.Floors, fuses = self.fusesNeeded })
 	Doors.elevator(self.cab, true)
 	self:notifyAll(string.format("Findet %d Sicherungen und setzt sie in den Kasten neben dem Aufzug.", self.fusesNeeded), GOLD, 6)
+	if nextIndex == 1 then
+		self:notifyAll("Taschenlampe: Taste F. Sie verbraucht Akku – Batterien laden sie wieder auf!", Color3.fromRGB(150, 230, 140), 7)
+	end
 	if not self.generatorDone then
 		self:notifyAll("Irgendwo steht ein Notstrom-Generator. Startet ihn (E gedrückt halten).", GOLD, 6)
 	end
@@ -704,7 +707,7 @@ function Run:onInteract(player, action, prompt)
 		model:Destroy()
 		local b = math.min(Config.BatteryMax, (player:GetAttribute("Battery") or 0) + Config.BatteryPickup)
 		player:SetAttribute("Battery", b)
-		PlayerService.notify(player, "Batterie gefunden: Akku " .. math.floor(b) .. "%", GREEN, 2.5)
+		PlayerService.notify(player, "🔋 Batterie! Sie lädt deine TASCHENLAMPE [F] auf – Akku jetzt " .. math.floor(b) .. "%", GREEN, 4)
 	elseif action == "Note" then
 		local id = prompt:GetAttribute("NoteId") or 1
 		local note = Notes[id]
@@ -793,9 +796,45 @@ function Run:fail()
 	end
 	self.ending = true
 	self.state = "End"
+	self.failed = true
+	self.failToken = (self.failToken or 0) + 1
+	local token = self.failToken
 	self:phaseAll("Failed", { floor = Config.Floors[self.floorIndex] and Config.Floors[self.floorIndex].Id or "?" })
-	task.wait(7)
-	self:returnToLobby()
+	-- Niemand wird automatisch weggeschickt: jeder wählt "Nochmal" oder "Lobby".
+	-- Nur wenn 3 Minuten lang niemand etwas drückt, geht es zurück in die Lobby.
+	task.delay(180, function()
+		if self.failed and self.failToken == token and not self.destroyed then
+			self:returnToLobby()
+		end
+	end)
+end
+
+-- Knöpfe im Todes-Menü
+function Run:command(p, cmd)
+	if not self.failed or self.destroyed then
+		return
+	end
+	if cmd == "retry" then
+		self.failed = false
+		self.ending = false
+		self.seed += 101 -- neue Etage, gleiche Tiefe
+		self:notifyAll(p.DisplayName .. " versucht es nochmal ...", GOLD, 3)
+		task.spawn(function()
+			self:ride(self.floorIndex)
+		end)
+	elseif cmd == "lobby" then
+		self:sendToLobby(p)
+	end
+end
+
+function Run:sendToLobby(p)
+	if p.Parent then
+		p:SetAttribute("Battery", Config.BatteryMax)
+		PlayerService.setPhase(p, "Lobby")
+		PlayerService.spawnAt(p, PlayerService.lobbySpawn * CFrame.new(math.random(-4, 4), 0, math.random(-2, 2)))
+	end
+	self.manager:leave(p, self)
+	self:removePlayer(p)
 end
 
 function Run:returnToLobby()

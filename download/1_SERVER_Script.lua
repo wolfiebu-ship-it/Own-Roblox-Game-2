@@ -1,10 +1,10 @@
 -- ================================================================
 -- ABWÄRTS – Hotel Morgenrot  ·  SERVER-Script
--- Version: 23.12. 14:47 #01a1c3
+-- Version: 23.12. 15:06 #fa835d
 -- Gehört nach:  ServerScriptService  ›  Script (normales Script)
 -- Den GANZEN Text hineinkopieren (alten Inhalt vorher löschen).
 -- ================================================================
-local __BUILD = "23.12. 14:47 #01a1c3"
+local __BUILD = "23.12. 15:06 #fa835d"
 
 -- Fehleranzeige auf dem Bildschirm (damit man Probleme ohne Output-Fenster sieht)
 local __REPORT
@@ -211,8 +211,8 @@ function Elevator.makeBoard(part, big)
 		return t
 	end
 	lbl("Top", UDim2.new(0.05, 0, 0.04, 0), UDim2.new(0.9, 0, 0.2, 0), Color3.fromRGB(200, 150, 80), Enum.Font.Antique).Text = "▼  ABWÄRTS  ▼"
-	lbl("Big", UDim2.new(0.05, 0, 0.24, 0), UDim2.new(0.9, 0, 0.5, 0), Color3.fromRGB(255, 196, 80), Enum.Font.Arcade).Text = big
-	lbl("Small", UDim2.new(0.05, 0, 0.74, 0), UDim2.new(0.9, 0, 0.22, 0), Color3.fromRGB(255, 90, 50), Enum.Font.Arcade)
+	lbl("Big", UDim2.new(0.05, 0, 0.24, 0), UDim2.new(0.9, 0, 0.5, 0), Color3.fromRGB(255, 196, 80), Enum.Font.Creepster).Text = big
+	lbl("Small", UDim2.new(0.05, 0, 0.74, 0), UDim2.new(0.9, 0, 0.22, 0), Color3.fromRGB(255, 90, 50), Enum.Font.Antique)
 	return gui
 end
 
@@ -331,7 +331,7 @@ function Elevator.build(parent, cf, name, opts)
 	-- Etagenanzeige innen über der Tür
 	U.part(m, "InnerDisplayFrame", V(4.6, 1.9, 0.08), L(0, 11, -half + 0.08), brass, "Metal", { CanCollide = false })
 	local inner = U.part(m, "InnerDisplay", V(4.2, 1.5, 0.1), L(0, 11, -half + 0.05), Color3.fromRGB(14, 6, 6), "SmoothPlastic", { CanCollide = false })
-	local _, innerLabel = U.sign(inner, Enum.NormalId.Back, opts.Label or "L", Color3.fromRGB(255, 90, 50), Enum.Font.Arcade, { LightInfluence = 0, PixelsPerStud = 60 })
+	local _, innerLabel = U.sign(inner, Enum.NormalId.Back, opts.Label or "L", Color3.fromRGB(255, 90, 50), Enum.Font.Antique, { LightInfluence = 0, PixelsPerStud = 60 })
 	innerLabel.TextStrokeTransparency = 0.4
 	innerLabel.TextStrokeColor3 = Color3.fromRGB(255, 40, 0)
 
@@ -2602,7 +2602,7 @@ function P.battery(parent, cf)
 	local body = U.part(m, "Body", V(0.9, 0.5, 0.5), cf * CFrame.Angles(0, 0, rad(90)), Color3.fromRGB(30, 30, 32), "SmoothPlastic", { Shape = "Cylinder", CanCollide = false })
 	U.part(m, "Band", V(0.35, 0.52, 0.52), cf * C(0, 0.1, 0) * CFrame.Angles(0, 0, rad(90)), Palette.BatteryGreen, "Neon", { Shape = "Cylinder", CanCollide = false })
 	U.pointLight(body, Palette.BatteryGreen, 0.6, 5, false)
-	U.prompt(body, "Battery", "Aufheben", "Batterie", 0, 7)
+	U.prompt(body, "Battery", "Aufheben", "Batterie (für die Taschenlampe)", 0, 7)
 	m.PrimaryPart = body
 	return m
 end
@@ -3259,6 +3259,7 @@ local NAMES = {
 	"FlickerWarn", -- Server -> Client: Licht flackert (Das Flackern kommt)
 	"ElevatorUI", -- Server -> Client: Countdown im Lobby-Aufzug
 	"ElevatorCmd", -- Client -> Server: Personenzahl wählen / sofort starten
+	"RunCmd", -- Client -> Server: nach dem Tod "retry" oder "lobby"
 	"Flashlight", -- Client -> Server: Taschenlampe an/aus
 	"Look", -- Client -> Server: Blickrichtung der Kamera (für Die Puppe)
 	"Hide", -- Server -> Client: im Schrank / wieder draußen
@@ -3319,7 +3320,9 @@ local Sounds = {
 	-- Atmosphäre (Client)
 	AmbientLobby = { Id = "rbxasset://sounds/action_falling.mp3", Volume = 0.55, Looped = true, Speed = 0.32, Fx = "Cave" }, -- ambient_lobby.ogg
 	AmbientDeep = { Id = "rbxasset://sounds/action_swim.mp3", Volume = 0.7, Looped = true, Speed = 0.22, Fx = "Deep" }, -- ambient_deep.ogg
-	Heartbeat = { Id = "rbxasset://sounds/action_jump_land.mp3", Volume = 0, Looped = true, Speed = 0.45, Fx = "Deep" }, -- heartbeat.ogg (Lautstärke wird dynamisch gesetzt)
+	Heartbeat = { Id = "", Volume = 0, Looped = true }, -- heartbeat.ogg (Lautstärke wird dynamisch gesetzt)
+	HeartLub = { Id = "rbxasset://sounds/action_jump_land.mp3", Volume = 1, Speed = 0.32, Fx = "Deep" }, -- Herzschlag (Puls)
+	HeartDub = { Id = "rbxasset://sounds/action_jump_land.mp3", Volume = 0.7, Speed = 0.28, Fx = "Deep" },
 	Whisper = { Id = "rbxasset://sounds/action_get_up.mp3", Volume = 0.6, Speed = 0.55, Fx = "Cave" }, -- whisper.ogg
 	Knock = { Id = "rbxasset://sounds/action_jump_land.mp3", Volume = 0.9, Speed = 0.7, Fx = "Cave" }, -- knock.ogg
 	Thunder = { Id = "rbxasset://sounds/impact_water.mp3", Volume = 0.9, Speed = 0.22, Fx = "Deep" }, -- thunder.ogg
@@ -5156,6 +5159,9 @@ function Run:ride(nextIndex)
 	self:phaseAll("Floor", { id = def.Id, name = def.Name, index = nextIndex, total = #Config.Floors, fuses = self.fusesNeeded })
 	Doors.elevator(self.cab, true)
 	self:notifyAll(string.format("Findet %d Sicherungen und setzt sie in den Kasten neben dem Aufzug.", self.fusesNeeded), GOLD, 6)
+	if nextIndex == 1 then
+		self:notifyAll("Taschenlampe: Taste F. Sie verbraucht Akku – Batterien laden sie wieder auf!", Color3.fromRGB(150, 230, 140), 7)
+	end
 	if not self.generatorDone then
 		self:notifyAll("Irgendwo steht ein Notstrom-Generator. Startet ihn (E gedrückt halten).", GOLD, 6)
 	end
@@ -5568,7 +5574,7 @@ function Run:onInteract(player, action, prompt)
 		model:Destroy()
 		local b = math.min(Config.BatteryMax, (player:GetAttribute("Battery") or 0) + Config.BatteryPickup)
 		player:SetAttribute("Battery", b)
-		PlayerService.notify(player, "Batterie gefunden: Akku " .. math.floor(b) .. "%", GREEN, 2.5)
+		PlayerService.notify(player, "🔋 Batterie! Sie lädt deine TASCHENLAMPE [F] auf – Akku jetzt " .. math.floor(b) .. "%", GREEN, 4)
 	elseif action == "Note" then
 		local id = prompt:GetAttribute("NoteId") or 1
 		local note = Notes[id]
@@ -5657,9 +5663,45 @@ function Run:fail()
 	end
 	self.ending = true
 	self.state = "End"
+	self.failed = true
+	self.failToken = (self.failToken or 0) + 1
+	local token = self.failToken
 	self:phaseAll("Failed", { floor = Config.Floors[self.floorIndex] and Config.Floors[self.floorIndex].Id or "?" })
-	task.wait(7)
-	self:returnToLobby()
+	-- Niemand wird automatisch weggeschickt: jeder wählt "Nochmal" oder "Lobby".
+	-- Nur wenn 3 Minuten lang niemand etwas drückt, geht es zurück in die Lobby.
+	task.delay(180, function()
+		if self.failed and self.failToken == token and not self.destroyed then
+			self:returnToLobby()
+		end
+	end)
+end
+
+-- Knöpfe im Todes-Menü
+function Run:command(p, cmd)
+	if not self.failed or self.destroyed then
+		return
+	end
+	if cmd == "retry" then
+		self.failed = false
+		self.ending = false
+		self.seed += 101 -- neue Etage, gleiche Tiefe
+		self:notifyAll(p.DisplayName .. " versucht es nochmal ...", GOLD, 3)
+		task.spawn(function()
+			self:ride(self.floorIndex)
+		end)
+	elseif cmd == "lobby" then
+		self:sendToLobby(p)
+	end
+end
+
+function Run:sendToLobby(p)
+	if p.Parent then
+		p:SetAttribute("Battery", Config.BatteryMax)
+		PlayerService.setPhase(p, "Lobby")
+		PlayerService.spawnAt(p, PlayerService.lobbySpawn * CFrame.new(math.random(-4, 4), 0, math.random(-2, 2)))
+	end
+	self.manager:leave(p, self)
+	self:removePlayer(p)
 end
 
 function Run:returnToLobby()
@@ -5750,7 +5792,29 @@ function RunManager:release(run)
 	end
 end
 
+-- Spieler verlässt einen Run (z. B. "Zurück zur Lobby" nach dem Tod)
+function RunManager:leave(p, run)
+	if runOf[p] == run then
+		runOf[p] = nil
+	end
+end
+
 function RunManager.start()
+	Remotes.RunCmd.OnServerEvent:Connect(function(player, cmd)
+		if cmd ~= "retry" and cmd ~= "lobby" then
+			return
+		end
+		local run = runOf[player]
+		if run then
+			local ok, err = pcall(run.command, run, player, cmd)
+			if not ok then
+				warn("Run-Befehl:", err)
+				if _G.__ABWAERTS_REPORT then
+					_G.__ABWAERTS_REPORT("Todes-Menü: " .. tostring(err), true)
+				end
+			end
+		end
+	end)
 	PlayerService.onDied = function(player)
 		local run = runOf[player]
 		if run then

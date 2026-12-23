@@ -12,6 +12,7 @@ local NAMES = {
 	"FlickerWarn", -- Server -> Client: Licht flackert (Das Flackern kommt)
 	"ElevatorUI", -- Server -> Client: Countdown im Lobby-Aufzug
 	"ElevatorCmd", -- Client -> Server: Personenzahl wählen / sofort starten
+	"RunCmd", -- Client -> Server: nach dem Tod "retry" oder "lobby"
 	"Flashlight", -- Client -> Server: Taschenlampe an/aus
 	"Look", -- Client -> Server: Blickrichtung der Kamera (für Die Puppe)
 	"Hide", -- Server -> Client: im Schrank / wieder draußen

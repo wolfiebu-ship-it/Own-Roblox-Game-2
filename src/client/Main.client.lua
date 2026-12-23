@@ -151,8 +151,20 @@ Remotes.Jumpscare.OnClientEvent:Connect(function(kind, model)
 	Jumpscare.play(kind, model, UI, Controls)
 end)
 
+UI.onRunCmd = function(cmd)
+	Sounds.play("UIClick", workspace.CurrentCamera)
+	UI.deathMenu(false)
+	Remotes.RunCmd:FireServer(cmd)
+end
+
 Remotes.Phase.OnClientEvent:Connect(function(phase, info)
 	info = info or {}
+	if phase ~= "Failed" then
+		UI.deathMenu(false)
+		if phase == "Ride" or phase == "Lobby" then
+			UI.clearTitle(0.6)
+		end
+	end
 	Atmosphere.setPhase(phase, info)
 	local cam = workspace.CurrentCamera
 	if phase ~= "Dead" and player.Character then
@@ -183,7 +195,7 @@ Remotes.Phase.OnClientEvent:Connect(function(phase, info)
 		UI.setHUDVisible(false)
 		task.delay(1.6, function()
 			if player:GetAttribute("Phase") == "Dead" then
-				UI.title("DU BIST TOT", "Geholt von " .. tostring(info.killer), "Q / E: anderen zuschauen  ·  Bei der nächsten Fahrt stehst du wieder im Aufzug", { black = true, blackFrom = 0, blackTo = 0.55, hold = 5 })
+				UI.title("DU BIST TOT", "Geholt von " .. tostring(info.killer), "Q / E: den anderen zuschauen  ·  Wenn sie weiterfahren, bist du wieder dabei", { black = true, blackFrom = 0, blackTo = 0.55, hold = 5 })
 				spectate(0)
 			end
 		end)
@@ -202,9 +214,12 @@ Remotes.Phase.OnClientEvent:Connect(function(phase, info)
 		end)
 	elseif phase == "Failed" then
 		UI.setHUDVisible(false)
-		UI.title("ALLE TOT", "Das Hotel behält euch auf Etage " .. tostring(info.floor) .. ".", "Zurück in die Lobby ...", { black = true, blackFrom = 0.3, blackTo = 0 })
-		task.delay(6.5, function()
-			UI.clearTitle(1)
+		task.delay(1.4, function()
+			if player:GetAttribute("Phase") ~= "Failed" then
+				return
+			end
+			UI.title("IHR SEID TOT", "Das Hotel behält euch auf Etage " .. tostring(info.floor) .. " ...", "Willst du es nochmal versuchen?", { black = true, blackFrom = 0.6, blackTo = 0.15, fadeIn = 2 })
+			UI.deathMenu(true, info.floor)
 		end)
 	end
 end)

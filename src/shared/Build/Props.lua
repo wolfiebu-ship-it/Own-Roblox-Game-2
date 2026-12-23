@@ -494,7 +494,7 @@ function P.battery(parent, cf)
 	local body = U.part(m, "Body", V(0.9, 0.5, 0.5), cf * CFrame.Angles(0, 0, rad(90)), Color3.fromRGB(30, 30, 32), "SmoothPlastic", { Shape = "Cylinder", CanCollide = false })
 	U.part(m, "Band", V(0.35, 0.52, 0.52), cf * C(0, 0.1, 0) * CFrame.Angles(0, 0, rad(90)), Palette.BatteryGreen, "Neon", { Shape = "Cylinder", CanCollide = false })
 	U.pointLight(body, Palette.BatteryGreen, 0.6, 5, false)
-	U.prompt(body, "Battery", "Aufheben", "Batterie", 0, 7)
+	U.prompt(body, "Battery", "Aufheben", "Batterie (für die Taschenlampe)", 0, 7)
 	m.PrimaryPart = body
 	return m
 end

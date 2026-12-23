@@ -1,10 +1,10 @@
 -- ================================================================
 -- ABWÄRTS – Hotel Morgenrot  ·  CLIENT-LocalScript
--- Version: 23.12. 14:47 #01a1c3
+-- Version: 23.12. 15:06 #fa835d
 -- Gehört nach:  StarterPlayer › StarterPlayerScripts  ›  LocalScript
 -- Den GANZEN Text hineinkopieren (alten Inhalt vorher löschen).
 -- ================================================================
-local __BUILD = "23.12. 14:47 #01a1c3"
+local __BUILD = "23.12. 15:06 #fa835d"
 
 -- Fehleranzeige auf dem Bildschirm (damit man Probleme ohne Output-Fenster sieht)
 local __REPORT
@@ -182,8 +182,8 @@ function Elevator.makeBoard(part, big)
 		return t
 	end
 	lbl("Top", UDim2.new(0.05, 0, 0.04, 0), UDim2.new(0.9, 0, 0.2, 0), Color3.fromRGB(200, 150, 80), Enum.Font.Antique).Text = "▼  ABWÄRTS  ▼"
-	lbl("Big", UDim2.new(0.05, 0, 0.24, 0), UDim2.new(0.9, 0, 0.5, 0), Color3.fromRGB(255, 196, 80), Enum.Font.Arcade).Text = big
-	lbl("Small", UDim2.new(0.05, 0, 0.74, 0), UDim2.new(0.9, 0, 0.22, 0), Color3.fromRGB(255, 90, 50), Enum.Font.Arcade)
+	lbl("Big", UDim2.new(0.05, 0, 0.24, 0), UDim2.new(0.9, 0, 0.5, 0), Color3.fromRGB(255, 196, 80), Enum.Font.Creepster).Text = big
+	lbl("Small", UDim2.new(0.05, 0, 0.74, 0), UDim2.new(0.9, 0, 0.22, 0), Color3.fromRGB(255, 90, 50), Enum.Font.Antique)
 	return gui
 end
 
@@ -302,7 +302,7 @@ function Elevator.build(parent, cf, name, opts)
 	-- Etagenanzeige innen über der Tür
 	U.part(m, "InnerDisplayFrame", V(4.6, 1.9, 0.08), L(0, 11, -half + 0.08), brass, "Metal", { CanCollide = false })
 	local inner = U.part(m, "InnerDisplay", V(4.2, 1.5, 0.1), L(0, 11, -half + 0.05), Color3.fromRGB(14, 6, 6), "SmoothPlastic", { CanCollide = false })
-	local _, innerLabel = U.sign(inner, Enum.NormalId.Back, opts.Label or "L", Color3.fromRGB(255, 90, 50), Enum.Font.Arcade, { LightInfluence = 0, PixelsPerStud = 60 })
+	local _, innerLabel = U.sign(inner, Enum.NormalId.Back, opts.Label or "L", Color3.fromRGB(255, 90, 50), Enum.Font.Antique, { LightInfluence = 0, PixelsPerStud = 60 })
 	innerLabel.TextStrokeTransparency = 0.4
 	innerLabel.TextStrokeColor3 = Color3.fromRGB(255, 40, 0)
 
@@ -2573,7 +2573,7 @@ function P.battery(parent, cf)
 	local body = U.part(m, "Body", V(0.9, 0.5, 0.5), cf * CFrame.Angles(0, 0, rad(90)), Color3.fromRGB(30, 30, 32), "SmoothPlastic", { Shape = "Cylinder", CanCollide = false })
 	U.part(m, "Band", V(0.35, 0.52, 0.52), cf * C(0, 0.1, 0) * CFrame.Angles(0, 0, rad(90)), Palette.BatteryGreen, "Neon", { Shape = "Cylinder", CanCollide = false })
 	U.pointLight(body, Palette.BatteryGreen, 0.6, 5, false)
-	U.prompt(body, "Battery", "Aufheben", "Batterie", 0, 7)
+	U.prompt(body, "Battery", "Aufheben", "Batterie (für die Taschenlampe)", 0, 7)
 	m.PrimaryPart = body
 	return m
 end
@@ -3230,6 +3230,7 @@ local NAMES = {
 	"FlickerWarn", -- Server -> Client: Licht flackert (Das Flackern kommt)
 	"ElevatorUI", -- Server -> Client: Countdown im Lobby-Aufzug
 	"ElevatorCmd", -- Client -> Server: Personenzahl wählen / sofort starten
+	"RunCmd", -- Client -> Server: nach dem Tod "retry" oder "lobby"
 	"Flashlight", -- Client -> Server: Taschenlampe an/aus
 	"Look", -- Client -> Server: Blickrichtung der Kamera (für Die Puppe)
 	"Hide", -- Server -> Client: im Schrank / wieder draußen
@@ -3290,7 +3291,9 @@ local Sounds = {
 	-- Atmosphäre (Client)
 	AmbientLobby = { Id = "rbxasset://sounds/action_falling.mp3", Volume = 0.55, Looped = true, Speed = 0.32, Fx = "Cave" }, -- ambient_lobby.ogg
 	AmbientDeep = { Id = "rbxasset://sounds/action_swim.mp3", Volume = 0.7, Looped = true, Speed = 0.22, Fx = "Deep" }, -- ambient_deep.ogg
-	Heartbeat = { Id = "rbxasset://sounds/action_jump_land.mp3", Volume = 0, Looped = true, Speed = 0.45, Fx = "Deep" }, -- heartbeat.ogg (Lautstärke wird dynamisch gesetzt)
+	Heartbeat = { Id = "", Volume = 0, Looped = true }, -- heartbeat.ogg (Lautstärke wird dynamisch gesetzt)
+	HeartLub = { Id = "rbxasset://sounds/action_jump_land.mp3", Volume = 1, Speed = 0.32, Fx = "Deep" }, -- Herzschlag (Puls)
+	HeartDub = { Id = "rbxasset://sounds/action_jump_land.mp3", Volume = 0.7, Speed = 0.28, Fx = "Deep" },
 	Whisper = { Id = "rbxasset://sounds/action_get_up.mp3", Volume = 0.6, Speed = 0.55, Fx = "Cave" }, -- whisper.ogg
 	Knock = { Id = "rbxasset://sounds/action_jump_land.mp3", Volume = 0.9, Speed = 0.7, Fx = "Cave" }, -- knock.ogg
 	Thunder = { Id = "rbxasset://sounds/impact_water.mp3", Volume = 0.9, Speed = 0.22, Fx = "Deep" }, -- thunder.ogg
@@ -3419,6 +3422,9 @@ local currentFloor = nil
 ---------------------------------------------------------------------------
 -- Lampen
 ---------------------------------------------------------------------------
+local monsterPos = nil -- Position des nächsten Monsters (für Lampen)
+local baseSat = -0.12
+
 local function registerLamp(model)
 	if lamps[model] then
 		return
@@ -3468,7 +3474,12 @@ local function updateLamps(t)
 					e.tinted = true
 				else
 					local level = 1
-					if e.flicker then
+					if monsterPos and (pivot - monsterPos).Magnitude < 30 then
+						-- in der Nähe eines Monsters spielt das Licht verrückt
+						local n = math.noise(t * 16, e.seed)
+						level = n > 0.05 and 1 or (n > -0.2 and 0.25 or 0)
+						e.lastLevel = -1
+					elseif e.flicker then
 						local n = math.noise(t * 3, e.seed)
 						if n > 0.35 then
 							level = 0
@@ -3525,6 +3536,7 @@ local function applyLobby()
 	Lighting.FogEnd = 160
 	Lighting.ExposureCompensation = 0.2
 	cc.Saturation = -0.12
+	baseSat = cc.Saturation
 	cc.Contrast = 0.12
 	cc.TintColor = Color3.fromRGB(255, 236, 222)
 end
@@ -3543,6 +3555,7 @@ local function applyFloor(index)
 	Lighting.FogEnd = def.FogEnd
 	Lighting.ExposureCompensation = 0.1
 	cc.Saturation = def.Theme == "Maw" and -0.05 or -0.3
+	baseSat = cc.Saturation
 	cc.Contrast = 0.18
 	cc.TintColor = def.Theme == "Maw" and Color3.fromRGB(255, 225, 220) or Color3.fromRGB(235, 240, 255)
 end
@@ -3633,18 +3646,23 @@ end
 local function nearestMonster()
 	local cpos = workspace.CurrentCamera.CFrame.Position
 	local best = math.huge
+	local bestPos = nil
 	for _, folder in ipairs(workspace:GetChildren()) do
 		local mf = folder.Name:sub(1, 4) == "Run_" and folder:FindFirstChild("Monster")
 		if mf then
 			for _, m in ipairs(mf:GetChildren()) do
 				local root = m.PrimaryPart
 				if root then
-					best = math.min(best, (root.Position - cpos).Magnitude)
+					local d = (root.Position - cpos).Magnitude
+					if d < best then
+						best = d
+						bestPos = root.Position
+					end
 				end
 			end
 		end
 	end
-	return best
+	return best, bestPos
 end
 
 ---------------------------------------------------------------------------
@@ -3735,6 +3753,8 @@ function Atmosphere.start(ui, controls)
 	local nextLobbyNoise = os.clock() + 6
 	local nextLobbyFigure = os.clock() + 25
 	local fearSmooth = 0
+	local nextBeat = 0
+	local nextNearWhisper = 0
 	RunService.RenderStepped:Connect(function(dt)
 		local t = os.clock()
 		updateLamps(t)
@@ -3742,8 +3762,10 @@ function Atmosphere.start(ui, controls)
 
 		-- Angst / Herzschlag
 		local fear = 0
+		monsterPos = nil
 		if phase == "Floor" or phase == "Dead" then
-			local d = nearestMonster()
+			local d, pos = nearestMonster()
+			monsterPos = pos
 			fear = math.clamp(1 - (d - 12) / 70, 0, 1)
 		end
 		if t < warnUntil then
@@ -3751,6 +3773,35 @@ function Atmosphere.start(ui, controls)
 		end
 		fearSmooth += (fear - fearSmooth) * math.min(1, dt * 3)
 		UI.fear(fearSmooth)
+		-- Puls: je näher das Monster, desto schneller schlägt das Herz
+		local bpm = 62 + fearSmooth * 118
+		UI.pulse(fearSmooth, bpm)
+		if fearSmooth > 0.1 and t >= nextBeat then
+			nextBeat = t + 60 / bpm
+			local vol = math.clamp(fearSmooth * 1.5, 0.15, 1.3)
+			local lub = Sounds.play("HeartLub", workspace.CurrentCamera)
+			if lub then
+				lub.Volume = vol
+			end
+			task.delay(0.17, function()
+				local dub = Sounds.play("HeartDub", workspace.CurrentCamera)
+				if dub then
+					dub.Volume = vol * 0.7
+				end
+			end)
+			UI.beat(fearSmooth)
+			if fearSmooth > 0.55 and Controls.shake < 0.2 then
+				Controls.kick = (Controls.kick or 0) + fearSmooth * 0.5
+			end
+		end
+		-- ganz nah: Flüstern direkt am Ohr
+		if fearSmooth > 0.72 and t > nextNearWhisper then
+			nextNearWhisper = t + math.random(6, 12)
+			Sounds.play("Whisper", workspace.CurrentCamera)
+		end
+		-- Farben werden blasser, je größer die Angst
+		cc.Saturation = baseSat - fearSmooth * 0.55
+		cc.Contrast = 0.12 + fearSmooth * 0.2
 		if heartbeat then
 			heartbeat.Volume = fearSmooth * 1.2
 			heartbeat.PlaybackSpeed = 0.9 + fearSmooth * 0.7
@@ -3846,6 +3897,7 @@ local exhausted = false
 local bobT = 0
 Controls.locked = false -- z. B. während eines Jumpscares
 Controls.shake = 0 -- zusätzliche Kamera-Erschütterung (0..1)
+Controls.kick = 0 -- kurzer Stoß (z. B. Herzschlag)
 
 local lampPart, lampLight
 
@@ -3948,12 +4000,10 @@ function Controls.start()
 		local run = inRun()
 
 		-- Kamera-Modus
-		if run then
-			player.CameraMode = Enum.CameraMode.LockFirstPerson
-		else
-			player.CameraMode = Enum.CameraMode.Classic
-			player.CameraMaxZoomDistance = 14
-		end
+		-- frei zoombar (Mausrad / I und O): ganz nah = Ego-Sicht, weiter weg = Third Person
+		player.CameraMode = Enum.CameraMode.Classic
+		player.CameraMinZoomDistance = 0.5
+		player.CameraMaxZoomDistance = run and 12 or 16
 
 		-- Bewegung / Ausdauer
 		local moving = hum and hum.MoveDirection.Magnitude > 0.1
@@ -3981,7 +4031,7 @@ function Controls.start()
 			local speed = hum.MoveDirection.Magnitude > 0.1 and hum.WalkSpeed or 0
 			bobT += dt * speed * 0.75
 			local amp = run and math.clamp(speed / 14, 0, 1.5) * 0.12 or 0
-			local shake = Controls.shake
+			local shake = Controls.shake + (Controls.kick or 0)
 			local sx = (math.random() - 0.5) * shake * 0.5
 			local sy = (math.random() - 0.5) * shake * 0.5
 			local targetY = (crouching and run) and -1.6 or 0
@@ -3989,13 +4039,21 @@ function Controls.start()
 			local y = cur.Y + (targetY - cur.Y) * math.min(1, dt * 8)
 			hum.CameraOffset = Vector3.new(math.sin(bobT) * amp * 0.6 + sx, y + math.abs(math.cos(bobT)) * amp + sy, 0)
 		end
-		local fovTarget = sprinting and 80 or 70
+		Controls.kick = math.max(0, (Controls.kick or 0) - dt * 2.5)
+		local fovTarget = (sprinting and 80 or 70) - (Controls.kick or 0) * 4
 		camera.FieldOfView += (fovTarget - camera.FieldOfView) * math.min(1, dt * 5)
 
 		-- Taschenlampe (lokal an der Kamera, mit etwas Trägheit)
 		local on = player:GetAttribute("Flashlight") == true and not player:GetAttribute("Hidden") and not Controls.locked
 		local battery = (player:GetAttribute("Battery") or 0) / Config.BatteryMax
 		local target = camera.CFrame * CFrame.new(0.6, -0.5, 0.2)
+		-- in der Third-Person-Ansicht leuchtet die Lampe vom Kopf aus in Blickrichtung
+		local char = player.Character
+		local head = char and char:FindFirstChild("Head")
+		if head and (camera.CFrame.Position - head.Position).Magnitude > 2 then
+			local from = head.Position + camera.CFrame.RightVector * 0.6 + Vector3.new(0, -0.2, 0)
+			target = CFrame.lookAt(from, from + camera.CFrame.LookVector)
+		end
 		lampPart.CFrame = lampPart.CFrame:Lerp(target, math.min(1, dt * 18))
 		local flicker = battery < 0.15 and math.random() < 0.08
 		lampLight.Enabled = on and not flicker
@@ -4240,8 +4298,20 @@ Remotes.Jumpscare.OnClientEvent:Connect(function(kind, model)
 	Jumpscare.play(kind, model, UI, Controls)
 end)
 
+UI.onRunCmd = function(cmd)
+	Sounds.play("UIClick", workspace.CurrentCamera)
+	UI.deathMenu(false)
+	Remotes.RunCmd:FireServer(cmd)
+end
+
 Remotes.Phase.OnClientEvent:Connect(function(phase, info)
 	info = info or {}
+	if phase ~= "Failed" then
+		UI.deathMenu(false)
+		if phase == "Ride" or phase == "Lobby" then
+			UI.clearTitle(0.6)
+		end
+	end
 	Atmosphere.setPhase(phase, info)
 	local cam = workspace.CurrentCamera
 	if phase ~= "Dead" and player.Character then
@@ -4272,7 +4342,7 @@ Remotes.Phase.OnClientEvent:Connect(function(phase, info)
 		UI.setHUDVisible(false)
 		task.delay(1.6, function()
 			if player:GetAttribute("Phase") == "Dead" then
-				UI.title("DU BIST TOT", "Geholt von " .. tostring(info.killer), "Q / E: anderen zuschauen  ·  Bei der nächsten Fahrt stehst du wieder im Aufzug", { black = true, blackFrom = 0, blackTo = 0.55, hold = 5 })
+				UI.title("DU BIST TOT", "Geholt von " .. tostring(info.killer), "Q / E: den anderen zuschauen  ·  Wenn sie weiterfahren, bist du wieder dabei", { black = true, blackFrom = 0, blackTo = 0.55, hold = 5 })
 				spectate(0)
 			end
 		end)
@@ -4291,9 +4361,12 @@ Remotes.Phase.OnClientEvent:Connect(function(phase, info)
 		end)
 	elseif phase == "Failed" then
 		UI.setHUDVisible(false)
-		UI.title("ALLE TOT", "Das Hotel behält euch auf Etage " .. tostring(info.floor) .. ".", "Zurück in die Lobby ...", { black = true, blackFrom = 0.3, blackTo = 0 })
-		task.delay(6.5, function()
-			UI.clearTitle(1)
+		task.delay(1.4, function()
+			if player:GetAttribute("Phase") ~= "Failed" then
+				return
+			end
+			UI.title("IHR SEID TOT", "Das Hotel behält euch auf Etage " .. tostring(info.floor) .. " ...", "Willst du es nochmal versuchen?", { black = true, blackFrom = 0.6, blackTo = 0.15, fadeIn = 2 })
+			UI.deathMenu(true, info.floor)
 		end)
 	end
 end)
@@ -4603,7 +4676,7 @@ function UI.init()
 	refs.eleCount = label(ele, {
 		Size = UDim2.new(0, 200, 0, 66),
 		Position = UDim2.fromOffset(14, 30),
-		Font = Enum.Font.Arcade,
+		Font = Enum.Font.Creepster,
 		TextColor3 = Color3.fromRGB(255, 200, 90),
 		TextStrokeTransparency = 0.3,
 		TextStrokeColor3 = Color3.fromRGB(140, 30, 0),
@@ -4612,7 +4685,7 @@ function UI.init()
 	refs.eleTime = label(ele, {
 		Size = UDim2.new(0, 220, 0, 66),
 		Position = UDim2.new(1, -234, 0, 30),
-		Font = Enum.Font.Arcade,
+		Font = Enum.Font.Creepster,
 		TextColor3 = Color3.fromRGB(255, 90, 60),
 		TextStrokeTransparency = 0.3,
 		TextXAlignment = Enum.TextXAlignment.Right,
@@ -4634,7 +4707,7 @@ function UI.init()
 			BackgroundColor3 = Color3.fromRGB(40, 20, 14),
 			Text = tostring(n),
 			TextColor3 = Color3.fromRGB(255, 220, 160),
-			Font = Enum.Font.Arcade,
+			Font = Enum.Font.Creepster,
 			TextScaled = true,
 			AutoButtonColor = true,
 			LayoutOrder = n,
@@ -4655,7 +4728,7 @@ function UI.init()
 		BackgroundColor3 = Color3.fromRGB(150, 24, 18),
 		Text = "▶  STARTEN",
 		TextColor3 = Color3.new(1, 1, 1),
-		Font = Enum.Font.Arcade,
+		Font = Enum.Font.Creepster,
 		TextScaled = true,
 	}, ele)
 	new("UICorner", { CornerRadius = UDim.new(0, 6) }, refs.eleStart)
@@ -4672,7 +4745,7 @@ function UI.init()
 		BackgroundColor3 = Color3.fromRGB(30, 30, 30),
 		Text = "✖  AUSSTEIGEN",
 		TextColor3 = Color3.fromRGB(235, 225, 200),
-		Font = Enum.Font.Arcade,
+		Font = Enum.Font.Creepster,
 		TextScaled = true,
 	}, ele)
 	new("UICorner", { CornerRadius = UDim.new(0, 6) }, refs.eleLeave)
@@ -4709,6 +4782,64 @@ function UI.init()
 	label(note, { Size = UDim2.new(1, -40, 0, 22), Position = UDim2.new(0, 20, 1, -36), TextColor3 = Color3.fromRGB(90, 70, 50), Text = "[E] oder Klick zum Schließen" })
 	refs.note = note
 
+	-- Puls / Herz (unten links über den Balken)
+	local heartFrame = new("Frame", {
+		Name = "Puls",
+		Size = UDim2.fromOffset(220, 44),
+		Position = UDim2.new(0, 20, 1, -130),
+		BackgroundTransparency = 1,
+		Visible = false,
+	}, gui)
+	local heart = label(heartFrame, {
+		Size = UDim2.fromOffset(44, 44),
+		Text = "♥",
+		Font = Enum.Font.SourceSansBold,
+		TextColor3 = Color3.fromRGB(220, 20, 20),
+		TextStrokeTransparency = 0.4,
+	})
+	refs.heartScale = new("UIScale", {}, heart)
+	refs.heartBpm = label(heartFrame, {
+		Size = UDim2.fromOffset(170, 30),
+		Position = UDim2.fromOffset(50, 7),
+		Font = Enum.Font.Creepster,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = Color3.fromRGB(230, 150, 130),
+	})
+	refs.heartFrame = heartFrame
+
+	-- Todes-Menü: nochmal oder zurück in die Lobby (man wird NICHT automatisch zurückgeschickt)
+	local death = new("Frame", {
+		Name = "Tod",
+		Size = UDim2.fromOffset(460, 130),
+		Position = UDim2.new(0.5, -230, 0.5, 110),
+		BackgroundTransparency = 1,
+		Visible = false,
+		ZIndex = 20,
+	}, gui)
+	local function deathButton(text, y, color, cmd)
+		local b = new("TextButton", {
+			Size = UDim2.new(1, 0, 0, 54),
+			Position = UDim2.fromOffset(0, y),
+			BackgroundColor3 = color,
+			Text = text,
+			TextColor3 = Color3.new(1, 1, 1),
+			Font = Enum.Font.Creepster,
+			TextScaled = true,
+			ZIndex = 21,
+		}, death)
+		new("UICorner", { CornerRadius = UDim.new(0, 8) }, b)
+		new("UIStroke", { Color = Color3.fromRGB(255, 140, 90), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
+		b.MouseButton1Click:Connect(function()
+			if UI.onRunCmd then
+				UI.onRunCmd(cmd)
+			end
+		end)
+		return b
+	end
+	refs.deathRetry = deathButton("▶  NOCHMAL", 0, Color3.fromRGB(140, 20, 16), "retry")
+	deathButton("⌂  ZURÜCK ZUR LOBBY", 68, Color3.fromRGB(36, 30, 28), "lobby")
+	refs.death = death
+
 	-- Großer Zentraltext (Etage, Tod, Sieg ...)
 	local center = new("Frame", {
 		Name = "Center",
@@ -4719,21 +4850,21 @@ function UI.init()
 	}, gui)
 	refs.center = center
 	refs.bigTitle = label(center, {
-		Size = UDim2.new(0.8, 0, 0, 110),
-		Position = UDim2.new(0.1, 0, 0.36, 0),
+		Size = UDim2.new(0.8, 0, 0, 130),
+		Position = UDim2.new(0.1, 0, 0.5, -130),
 		Font = Enum.Font.Creepster,
 		TextColor3 = RED,
 		TextTransparency = 1,
 	})
 	refs.subTitle = label(center, {
-		Size = UDim2.new(0.7, 0, 0, 34),
-		Position = UDim2.new(0.15, 0, 0.36, 118),
+		Size = UDim2.new(0.7, 0, 0, 38),
+		Position = UDim2.new(0.15, 0, 0.5, 8),
 		TextColor3 = BONE,
 		TextTransparency = 1,
 	})
 	refs.hint = label(center, {
-		Size = UDim2.new(0.7, 0, 0, 24),
-		Position = UDim2.new(0.15, 0, 0.36, 160),
+		Size = UDim2.new(0.7, 0, 0, 26),
+		Position = UDim2.new(0.15, 0, 0.5, 56),
 		TextColor3 = DIM,
 		TextTransparency = 1,
 	})
@@ -4913,6 +5044,8 @@ function UI.title(big, sub, hint, opts)
 	refs.hint.Text = hint or ""
 	refs.bigTitle.TextColor3 = opts.color or RED
 	refs.bigTitle.Font = opts.font or Enum.Font.Creepster
+	refs.subTitle.Font = opts.subFont or Enum.Font.SpecialElite
+	refs.subTitle.TextColor3 = opts.subColor or BONE
 	if opts.black then
 		refs.center.BackgroundTransparency = opts.blackFrom or 0
 		tween(refs.center, opts.fadeIn or 0.6, { BackgroundTransparency = opts.blackTo or 0 })
@@ -4940,12 +5073,53 @@ function UI.clearTitle(fade)
 end
 
 function UI.welcome()
-	UI.title(Config.GameTitle, Config.HotelName .. "  ·  1987", "Geht zusammen in einen Aufzug (bis zu " .. Config.MaxParty .. " Spieler). Er fährt nur nach unten.", {
+	-- langsam aus dem Schwarz auftauchender Titel, bleibt lange stehen
+	local scale = refs.bigTitle:FindFirstChildOfClass("UIScale") or new("UIScale", {}, refs.bigTitle)
+	scale.Scale = 1.35
+	UI.title(Config.GameTitle, Config.HotelName .. "  ·  SEIT 1987 GESCHLOSSEN", "Geht zusammen in einen Aufzug (bis zu " .. Config.MaxParty .. " Spieler). Er fährt nur nach unten ...", {
 		black = true,
 		blackFrom = 0,
-		blackTo = 0.35,
-		hold = 6,
+		blackTo = 0.45,
+		fadeIn = 4,
+		hold = 11,
+		subFont = Enum.Font.Antique,
+		subColor = Color3.fromRGB(220, 175, 100),
 	})
+	tween(scale, 6, { Scale = 1 }, Enum.EasingStyle.Sine)
+	-- der Titel "atmet" (leichtes Flackern)
+	task.spawn(function()
+		local t0 = os.clock()
+		while os.clock() - t0 < 10 do
+			refs.bigTitle.TextTransparency = math.random() < 0.06 and 0.6 or 0
+			task.wait(0.08)
+		end
+	end)
+end
+
+-- Puls-Anzeige (unten links): sichtbar, wenn ein Monster in der Nähe ist
+function UI.pulse(fear, bpm)
+	local show = fear > 0.1
+	refs.heartFrame.Visible = show
+	if show then
+		refs.heartBpm.Text = string.format("PULS  %d", math.floor(bpm))
+		refs.heartBpm.TextColor3 = fear > 0.6 and Color3.fromRGB(255, 60, 50) or Color3.fromRGB(230, 150, 130)
+	end
+end
+
+-- ein Herzschlag: Herz springt, Bildrand blitzt rot
+function UI.beat(fear)
+	refs.heartScale.Scale = 1.45
+	tween(refs.heartScale, 0.25, { Scale = 1 })
+	refs.redTint.BackgroundTransparency = 1 - fear * 0.32
+	tween(refs.redTint, 0.35, { BackgroundTransparency = 1 - fear * 0.12 })
+end
+
+-- Menü nach dem Tod aller Spieler
+function UI.deathMenu(show, floorId)
+	refs.death.Visible = show
+	if show then
+		refs.deathRetry.Text = "▶  NOCHMAL  (" .. tostring(floorId or "?") .. ")"
+	end
 end
 
 return UI

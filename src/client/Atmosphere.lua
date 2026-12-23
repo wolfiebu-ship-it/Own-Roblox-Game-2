@@ -125,11 +125,11 @@ end
 ---------------------------------------------------------------------------
 local function applyLobby()
 	currentFloor = nil
-	Lighting.Ambient = Color3.fromRGB(26, 18, 18)
-	Lighting.OutdoorAmbient = Color3.fromRGB(12, 12, 18)
-	Lighting.FogColor = Color3.fromRGB(10, 6, 6)
-	Lighting.FogStart = 20
-	Lighting.FogEnd = 240
+	Lighting.Ambient = Color3.fromRGB(18, 10, 10)
+	Lighting.OutdoorAmbient = Color3.fromRGB(8, 6, 10)
+	Lighting.FogColor = Color3.fromRGB(8, 2, 2)
+	Lighting.FogStart = 10
+	Lighting.FogEnd = 160
 	Lighting.ExposureCompensation = 0.2
 	cc.Saturation = -0.12
 	cc.Contrast = 0.12
@@ -340,6 +340,7 @@ function Atmosphere.start(ui, controls)
 	local nextScare = os.clock() + 50
 	local nextThunder = os.clock() + 8
 	local nextLobbyNoise = os.clock() + 6
+	local nextLobbyFigure = os.clock() + 25
 	local fearSmooth = 0
 	RunService.RenderStepped:Connect(function(dt)
 		local t = os.clock()
@@ -385,6 +386,11 @@ function Atmosphere.start(ui, controls)
 				task.wait(0.6 + math.random() * 1.2)
 				Sounds.play("Thunder", workspace.CurrentCamera)
 			end)
+		end
+		-- Schattengestalt am Ende der Lobby (nur du siehst sie ...)
+		if phase == "Lobby" and t > nextLobbyFigure then
+			nextLobbyFigure = t + math.random(40, 90)
+			task.spawn(shadowFigure)
 		end
 		-- unheimliche Geräusche irgendwo in der Lobby (Klopfen, Flüstern)
 		if phase == "Lobby" and t > nextLobbyNoise then

@@ -530,6 +530,16 @@ function Lobby.build(parent, seed)
 	U.sign(closed, Enum.NormalId.Front, "GESCHLOSSEN SEIT 1987", Color3.fromRGB(110, 10, 10), Enum.Font.SpecialElite, { LightInfluence = 1 })
 	luggageCart(deco, C(14, 0, 32) * CFrame.Angles(0, rad(20), 0), rng)
 
+	-- Blutspuren: jemand wurde zu den Aufzügen geschleift ...
+	local gore = U.folder(deco, "Blut")
+	Props.dragMark(gore, C(5, 0.1, -6) * CFrame.Angles(0, rad(-28), 0), rng, 26)
+	Props.bloodPool(gore, C(10, 0.1, -20), rng, 1.2)
+	Props.bloodPool(gore, C(-3, 0.1, 14), rng, 0.7)
+	Props.bloodPool(gore, C(-40, 0.1, 30), rng, 0.9)
+	Props.wallWriting(gore, C(HX - 0.5, 8, -20) * CFrame.Angles(0, rad(90), 0), "LAUF", V(7, 3.5, 0))
+	Props.wallWriting(gore, C(-21, 3, HZ - 0.5), "ES HÖRT DICH", V(8, 2, 0))
+	Props.wallWriting(gore, C(-HX + 0.5, 4.5, 15) * CFrame.Angles(0, rad(-90), 0), "NICHT EINSTEIGEN", V(9.5, 2.2, 0))
+
 	-- Gesperrte Treppe (Nordwest)
 	local stairs = U.model(deco, "Treppe")
 	for i = 0, 9 do

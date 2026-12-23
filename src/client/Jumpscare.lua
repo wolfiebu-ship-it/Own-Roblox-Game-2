@@ -21,6 +21,10 @@ function Jumpscare.play(kind, model, UI, Controls)
 	local face = model and model:FindFirstChild(info.part, true)
 	Controls.locked = true
 	Sounds.play("Sting", cam)
+	local scream = ({ Bleiche = "BleicheScream", Lauscher = "LauscherShriek", Flackern = "BleicheScream", Puppe = "LauscherShriek" })[kind]
+	if scream then
+		Sounds.play(scream, cam)
+	end
 	UI.flash(Color3.fromRGB(180, 0, 0), 0.6, 0.1)
 	local oldType = cam.CameraType
 	cam.CameraType = Enum.CameraType.Scriptable

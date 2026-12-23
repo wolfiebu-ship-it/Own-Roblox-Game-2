@@ -238,6 +238,7 @@ local function floorScene(fi, seed, monsterKind, name, title, opts)
 end
 
 floorScene(1, 4101, "Bleiche", "floor1_bleiche", "B1 · Hotelkeller – Der Bleiche", { monsterAt = "far", exposure = 0.9 })
+floorScene(1, 4101, "Bleiche", "bleiche_close", "Der Bleiche – aus der Nähe", { monsterAt = "near", monsterDist = 9, exposure = 0.9 })
 floorScene(2, 4207, "Flackern", "floor2_flackern", "B2 · Wäscherei – Das Flackern", { monsterAt = "far", flashlight = true, exposure = 0.9 })
 floorScene(3, 4301, "Puppe", "floor3_puppe", "B3 · Krankenstation – Die Puppe", { monsterAt = "near", monsterDist = 18, openDoors = true, exposure = 0.9 })
 floorScene(4, 4409, "Lauscher", "floor4_lauscher", "B4 · Der Schlund – Der Lauscher", { monsterAt = "near", exposure = 1.0 })

@@ -1,10 +1,10 @@
 -- ================================================================
 -- ABWÄRTS – Hotel Morgenrot  ·  SERVER-Script
--- Version: 23.12. 14:17 #71734d
+-- Version: 23.12. 14:34 #0d0cf6
 -- Gehört nach:  ServerScriptService  ›  Script (normales Script)
 -- Den GANZEN Text hineinkopieren (alten Inhalt vorher löschen).
 -- ================================================================
-local __BUILD = "23.12. 14:17 #71734d"
+local __BUILD = "23.12. 14:34 #0d0cf6"
 
 -- Fehleranzeige auf dem Bildschirm (damit man Probleme ohne Output-Fenster sieht)
 local __REPORT
@@ -1651,6 +1651,16 @@ function Lobby.build(parent, seed)
 	U.sign(closed, Enum.NormalId.Front, "GESCHLOSSEN SEIT 1987", Color3.fromRGB(110, 10, 10), Enum.Font.SpecialElite, { LightInfluence = 1 })
 	luggageCart(deco, C(14, 0, 32) * CFrame.Angles(0, rad(20), 0), rng)
 
+	-- Blutspuren: jemand wurde zu den Aufzügen geschleift ...
+	local gore = U.folder(deco, "Blut")
+	Props.dragMark(gore, C(5, 0.1, -6) * CFrame.Angles(0, rad(-28), 0), rng, 26)
+	Props.bloodPool(gore, C(10, 0.1, -20), rng, 1.2)
+	Props.bloodPool(gore, C(-3, 0.1, 14), rng, 0.7)
+	Props.bloodPool(gore, C(-40, 0.1, 30), rng, 0.9)
+	Props.wallWriting(gore, C(HX - 0.5, 8, -20) * CFrame.Angles(0, rad(90), 0), "LAUF", V(7, 3.5, 0))
+	Props.wallWriting(gore, C(-21, 3, HZ - 0.5), "ES HÖRT DICH", V(8, 2, 0))
+	Props.wallWriting(gore, C(-HX + 0.5, 4.5, 15) * CFrame.Angles(0, rad(-90), 0), "NICHT EINSTEIGEN", V(9.5, 2.2, 0))
+
 	-- Gesperrte Treppe (Nordwest)
 	local stairs = U.model(deco, "Treppe")
 	for i = 0, 9 do
@@ -1710,6 +1720,39 @@ local C = CFrame.new
 local A = CFrame.Angles
 local rad = math.rad
 local MP = Palette.Monsters
+
+local BLOOD = Color3.fromRGB(110, 6, 10)
+local BLOOD_DARK = Color3.fromRGB(60, 4, 6)
+
+-- Teil fest an ein Körperteil schweißen (bewegt sich mit, z. B. Haare am Kopf)
+local function attach(m, onto, name, size, worldCF, color, material, opts)
+	opts = opts or {}
+	opts.Anchored = false
+	opts.CanCollide = false
+	opts.Massless = true
+	opts.CanQuery = false
+	opts.CanTouch = false
+	local maker = opts.Ellipsoid and U.ellipsoid or U.part
+	opts.Ellipsoid = nil
+	local p = maker(m, name, size, worldCF, color, material, opts)
+	local w = Instance.new("WeldConstraint")
+	w.Part0 = onto
+	w.Part1 = p
+	w.Parent = p
+	return p
+end
+
+-- leuchtende Augen, die man im Dunkeln sieht
+local function glow(part, color, range)
+	local l = Instance.new("PointLight")
+	l.Name = "EyeGlow"
+	l.Color = color
+	l.Brightness = 2.2
+	l.Range = range or 7
+	l.Shadows = false
+	l.Parent = part
+	return l
+end
 
 local function newRoot(m, cf, size)
 	local root = U.part(m, "Root", size or V(2, 2, 1), cf, MP.FlackernCore, "SmoothPlastic", {
@@ -1803,6 +1846,46 @@ function Monsters.Bleiche(parent, cf)
 			bone(m, root, "Finger" .. s, wr + V(0, -0.7, f * 0.13), wr + V(side * 0.15, -2.4, f * 0.2 - 0.3), 0.1, shade, mat, { axis = "X", amp = 0.42, phase = ph + 0.4 })
 		end
 	end
+
+	-- ===== GRUSEL-DETAILS =====
+	local head = m:FindFirstChild("Head")
+	local hw = root.CFrame * headCF
+	-- glühende rote Pupillen (größer) + rotes Licht im Gesicht
+	for side = -1, 1, 2 do
+		attach(m, head, "GlowEye", V(0.16, 0.16, 0.06), hw * C(side * 0.3, 0.3, -0.82), MP.EyeRed, "Neon")
+		attach(m, head, "BloodTear", V(0.07, 1.1, 0.05), hw * C(side * 0.32, -0.25, -0.76) * A(rad(-8), 0, 0), BLOOD, "SmoothPlastic")
+	end
+	glow(head, Color3.fromRGB(255, 30, 20), 8)
+	-- lange, nasse schwarze Haarsträhnen, die übers Gesicht hängen
+	for k = 0, 13 do
+		local ang = (k / 14) * math.pi * 2
+		local x = math.cos(ang) * 0.6
+		local z = math.sin(ang) * 0.65
+		local len = 2.4 + (k % 3) * 0.7
+		local front = z < 0 and 1 or 0
+		attach(m, head, "Hair", V(0.09, len, 0.09), hw * C(x, 1.0 - len / 2 + 0.2, z - front * 0.15) * A(rad(front * -8), 0, rad(x * 6)), Color3.fromRGB(8, 6, 6), "SmoothPlastic", { Reflectance = 0.15 })
+	end
+	-- Blut aus dem Maul, übers Kinn bis auf die Brust
+	attach(m, head, "MouthBlood", V(0.5, 0.9, 0.06), hw * C(0, -1.1, -0.66), BLOOD, "SmoothPlastic")
+	attach(m, head, "Drip", V(0.08, 1.4, 0.08), hw * C(0.12, -1.6, -0.6), BLOOD, "SmoothPlastic")
+	local chest = m:FindFirstChild("Chest")
+	if chest then
+		attach(m, chest, "ChestBlood", V(1.2, 1.4, 0.08), chest.CFrame * C(0.1, 0.1, -0.53), BLOOD_DARK, "SmoothPlastic")
+		attach(m, chest, "ChestBlood2", V(0.5, 0.9, 0.08), chest.CFrame * C(-0.6, -0.4, -0.53), BLOOD, "SmoothPlastic")
+	end
+	-- zerrissene Lumpen um die Hüfte
+	local pelvis = m:FindFirstChild("Pelvis")
+	if pelvis then
+		for k = -3, 3 do
+			attach(m, pelvis, "Rag", V(0.32, 1.6 + (k % 2) * 0.7, 0.05), pelvis.CFrame * C(k * 0.24, -0.9, -0.52) * A(rad(4), 0, rad(k * 4)), Color3.fromRGB(46, 40, 34), "Fabric")
+		end
+	end
+	-- blutige Fingerspitzen
+	for _, d in ipairs(m:GetChildren()) do
+		if d:IsA("BasePart") and d.Name:sub(1, 6) == "Finger" then
+			attach(m, d, "BloodTip", V(0.13, 0.5, 0.13), d.CFrame * C(0, -d.Size.Y / 2 + 0.2, 0), BLOOD, "SmoothPlastic")
+		end
+	end
 	return m
 end
 
@@ -1859,6 +1942,33 @@ function Monsters.Puppe(parent, cf, rng)
 	U.limb(m, root, "SmileL", V(0.2, 0.06, 0.05), headCF * C(-0.42, -0.36, -0.6) * A(0, 0, rad(-35)), Color3.fromRGB(150, 12, 14), "SmoothPlastic")
 	U.limb(m, root, "SmileR", V(0.2, 0.06, 0.05), headCF * C(0.42, -0.36, -0.6) * A(0, 0, rad(35)), Color3.fromRGB(150, 12, 14), "SmoothPlastic")
 	U.limb(m, root, "HeadCrack", V(0.05, 0.9, 0.05), headCF * C(0.35, 0.45, -0.5) * A(0, 0, rad(-20)), crack, "SmoothPlastic")
+
+	-- ===== GRUSEL-DETAILS =====
+	local hw = root.CFrame * headCF
+	-- winzige rote Pupillen tief in den schwarzen Augenlöchern
+	for side = -1, 1, 2 do
+		attach(m, head, "Pupil", V(0.07, 0.07, 0.05), hw * C(side * 0.26, 0.15, -0.66), MP.EyeRed, "Neon")
+		-- blutige Tränen statt schwarzer
+		attach(m, head, "BloodTear", V(0.06, 0.75, 0.05), hw * C(side * 0.27, -0.3, -0.64), BLOOD, "SmoothPlastic")
+	end
+	glow(head, Color3.fromRGB(255, 40, 30), 5)
+	-- aufgerissenes Grinsen mit Zähnen
+	attach(m, head, "Grin", V(0.85, 0.22, 0.05), hw * C(0, -0.45, -0.63), Color3.fromRGB(20, 4, 4), "SmoothPlastic")
+	for t = -3, 3 do
+		attach(m, head, "Tooth", V(0.08, 0.1, 0.04), hw * C(t * 0.11, -0.39, -0.66), MP.Teeth, "SmoothPlastic")
+		attach(m, head, "ToothLow", V(0.08, 0.09, 0.04), hw * C(t * 0.11, -0.51, -0.66), MP.Teeth, "SmoothPlastic")
+	end
+	-- herausgebrochenes Stück im Gesicht
+	attach(m, head, "Chunk", V(0.35, 0.3, 0.06), hw * C(-0.3, 0.5, -0.55) * A(0, 0, rad(20)), Color3.fromRGB(10, 6, 6), "SmoothPlastic")
+	for k = 1, 4 do
+		attach(m, head, "Crack", V(0.035, 0.35 + k * 0.1, 0.04), hw * C(-0.3 + k * 0.08, 0.2 - k * 0.12, -0.6) * A(0, 0, rad(30 * k - 60)), crack, "SmoothPlastic")
+	end
+	-- blutige Hände
+	for _, d in ipairs(m:GetChildren()) do
+		if d:IsA("BasePart") and (d.Name == "HandL" or d.Name == "HandR") then
+			attach(m, d, "HandBlood", V(0.32, 0.4, 0.47), d.CFrame * C(0, -0.15, 0), BLOOD, "SmoothPlastic")
+		end
+	end
 	return m
 end
 
@@ -1922,6 +2032,23 @@ function Monsters.Lauscher(parent, cf)
 	-- Hörlöcher auf dem Schädel
 	for i = 1, 5 do
 		U.limb(m, root, "EarHole", V(0.22, 0.12, 0.22), C((i % 2 == 0 and 0.4 or -0.4), 1.75, -2.6 + i * 0.35), MP.FlackernCore, mat, nil, { Ellipsoid = true })
+	end
+
+	-- ===== GRUSEL-DETAILS =====
+	-- Blut und Speichel tropfen aus dem Maul
+	local throat = m:FindFirstChild("Throat")
+	if throat then
+		glow(throat, Color3.fromRGB(255, 50, 40), 6)
+		for k = -2, 2 do
+			attach(m, throat, "Drool", V(0.08, 1.2 + math.abs(k) * 0.4, 0.08), throat.CFrame * C(k * 0.15, -1.2 - math.abs(k) * 0.2, -0.6), BLOOD, "SmoothPlastic", { Reflectance = 0.3 })
+		end
+	end
+	-- nasse, rohe Stellen auf dem Rücken
+	local body = m:FindFirstChild("Body")
+	if body then
+		for k = 0, 3 do
+			attach(m, body, "RawFlesh", V(0.9, 0.12, 1.1), body.CFrame * C((k % 2 == 0 and 0.6 or -0.5), 0.78, -1.5 + k * 1.0), flesh, "SmoothPlastic", { Reflectance = 0.25 })
+		end
 	end
 	return m
 end
@@ -4396,6 +4523,18 @@ end
 
 -- Befehle vom Ersten im Aufzug: Personenzahl wählen / sofort starten
 local function onCommand(player, cmd, value)
+	local ok, err = pcall(function()
+		LobbyService.command(player, cmd, value)
+	end)
+	if not ok then
+		warn("Aufzug-Befehl:", err)
+		if _G.__ABWAERTS_REPORT then
+			_G.__ABWAERTS_REPORT("Aufzug-Knopf: " .. tostring(err), true)
+		end
+	end
+end
+
+function LobbyService.command(player, cmd, value)
 	-- Aussteigen: vor den Aufzug setzen (jeder darf das)
 	if cmd == "leave" then
 		for _, state in ipairs(cabs) do
@@ -4442,6 +4581,10 @@ function LobbyService.start(lobbyCabs, startRun)
 				local ok, err = pcall(tick, state, dt)
 				if not ok then
 					warn("Lobby-Aufzug:", err)
+					if not state.reported and _G.__ABWAERTS_REPORT then
+						state.reported = true
+						_G.__ABWAERTS_REPORT("Aufzug: " .. tostring(err), true)
+					end
 				end
 			end
 		end

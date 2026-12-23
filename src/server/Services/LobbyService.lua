@@ -179,6 +179,18 @@ end
 
 -- Befehle vom Ersten im Aufzug: Personenzahl wählen / sofort starten
 local function onCommand(player, cmd, value)
+	local ok, err = pcall(function()
+		LobbyService.command(player, cmd, value)
+	end)
+	if not ok then
+		warn("Aufzug-Befehl:", err)
+		if _G.__ABWAERTS_REPORT then
+			_G.__ABWAERTS_REPORT("Aufzug-Knopf: " .. tostring(err), true)
+		end
+	end
+end
+
+function LobbyService.command(player, cmd, value)
 	-- Aussteigen: vor den Aufzug setzen (jeder darf das)
 	if cmd == "leave" then
 		for _, state in ipairs(cabs) do
@@ -225,6 +237,10 @@ function LobbyService.start(lobbyCabs, startRun)
 				local ok, err = pcall(tick, state, dt)
 				if not ok then
 					warn("Lobby-Aufzug:", err)
+					if not state.reported and _G.__ABWAERTS_REPORT then
+						state.reported = true
+						_G.__ABWAERTS_REPORT("Aufzug: " .. tostring(err), true)
+					end
 				end
 			end
 		end

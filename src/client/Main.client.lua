@@ -119,7 +119,10 @@ UI.onElevatorCmd = function(cmd, value)
 end
 
 Remotes.ElevatorUI.OnClientEvent:Connect(function(data)
-	setBarrier(data and data.cab or nil)
+	local ok, err = pcall(setBarrier, data and data.cab or nil)
+	if not ok then
+		warn("Aufzug-Wand:", err)
+	end
 	UI.elevator(data)
 end)
 

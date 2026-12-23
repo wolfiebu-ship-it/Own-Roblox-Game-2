@@ -2,3 +2,4 @@
 *.rbxlx.lock
 build/
 __pycache__/
+pip.log

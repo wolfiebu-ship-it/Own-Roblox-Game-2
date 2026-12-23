@@ -102,7 +102,7 @@ function Elevator.build(parent, cf, name, opts)
 			U.part(m, "PanelTrim", V(3.8, 0.12, 0.2), faceCF * C(x, 9.8, 0), brass, "Metal", { CanCollide = false })
 		end
 		U.part(m, "Rail", V(S - 1, 0.3, 0.3), faceCF * C(0, 3.7, -0.4), brass, "Metal")
-		U.part(m, "Kick", V(S, 0.8, 0.12), faceCF * C(0, 0.4, 0), brass, "DiamondPlate", { CanCollide = false })
+		U.part(m, "Kick", V(S - 0.3, 0.8, 0.12), faceCF * C(0, 0.4, 0), brass, "DiamondPlate", { CanCollide = false })
 	end
 	panelRow(L(0, 0, half - 0.08) * CFrame.Angles(0, 0, 0))
 	panelRow(L(-half + 0.08, 0, 0) * CFrame.Angles(0, rad(-90), 0))

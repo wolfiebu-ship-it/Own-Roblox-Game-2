@@ -1,6 +1,6 @@
 -- ============================================================
 -- ABWÄRTS – Hotel Morgenrot  ·  INSTALLER (ein einziger Code)
--- Version: 23.12. 16:00 #5cee98
+-- Version: 23.12. 16:10 #b5f7d2
 --
 -- 1. Studio: Spiel STOPPEN (nicht im Play-Modus!)
 -- 2. Ansicht › Befehlsleiste (View › Command Bar)
@@ -63,7 +63,7 @@ local function add(containerName, path, name, className, source)
 end
 
 -- Einstellungen
-RS:SetAttribute("AbwaertsBuild", "23.12. 16:00 #5cee98")
+RS:SetAttribute("AbwaertsBuild", "23.12. 16:10 #b5f7d2")
 local Players = game:GetService("Players")
 Players.CharacterAutoLoads = false
 Players.RespawnTime = 3
@@ -1574,6 +1574,30 @@ Position=UDim2.new(0.15,0,0.5,56),
 TextColor3=DIM,
 TextTransparency=1,
 })
+refs.band=new("Frame",{
+Name="Schatten",
+Size=UDim2.new(1,0,0,340),
+AnchorPoint=Vector2.new(0,0.5),
+Position=UDim2.new(0,0,0.5,-20),
+BackgroundColor3=Color3.new(0,0,0),
+BackgroundTransparency=1,
+BorderSizePixel=0,
+ZIndex=0,
+},center)
+new("UIGradient",{
+Rotation=90,
+Transparency=NumberSequence.new({
+NumberSequenceKeypoint.new(0,1),
+NumberSequenceKeypoint.new(0.3,0.25),
+NumberSequenceKeypoint.new(0.7,0.25),
+NumberSequenceKeypoint.new(1,1),
+}),
+},refs.band)
+for _,l in ipairs({refs.bigTitle,refs.subTitle,refs.hint})do
+l.TextStrokeColor3=Color3.new(0,0,0)
+l.TextStrokeTransparency=1
+l.ZIndex=2
+end
 refs.flash=new("Frame",{
 Name="Flash",
 Size=UDim2.fromScale(1,1),
@@ -1671,6 +1695,8 @@ refs.subTitle.Size=UDim2.new(0.9,0,0,38*sc)
 refs.subTitle.Position=UDim2.new(0.05,0,0.5,8*sc)
 refs.hint.Size=UDim2.new(0.9,0,0,26*sc)
 refs.hint.Position=UDim2.new(0.05,0,0.5,56*sc)
+refs.band.Size=UDim2.new(1,0,0,340*sc)
+refs.band.Position=UDim2.new(0,0,0.5,-20*sc)
 end
 rescale()
 local function hookCamera()
@@ -1820,9 +1846,10 @@ if opts.black then
 refs.center.BackgroundTransparency=opts.blackFrom or 0
 tween(refs.center,opts.fadeIn or 0.6,{BackgroundTransparency=opts.blackTo or 0})
 end
-tween(refs.bigTitle,0.8,{TextTransparency=0})
-tween(refs.subTitle,1.2,{TextTransparency=0})
-tween(refs.hint,1.6,{TextTransparency=0})
+tween(refs.bigTitle,0.8,{TextTransparency=0,TextStrokeTransparency=0.35})
+tween(refs.subTitle,1.2,{TextTransparency=0,TextStrokeTransparency=0.3})
+tween(refs.hint,1.6,{TextTransparency=0,TextStrokeTransparency=0.4})
+tween(refs.band,0.8,{BackgroundTransparency=0})
 if opts.hold then
 local token={}
 refs.titleToken=token
@@ -1835,9 +1862,10 @@ end
 end
 function UI.clearTitle(fade)
 refs.titleToken=nil
-tween(refs.bigTitle,fade or 1,{TextTransparency=1})
-tween(refs.subTitle,fade or 1,{TextTransparency=1})
-tween(refs.hint,fade or 1,{TextTransparency=1})
+tween(refs.bigTitle,fade or 1,{TextTransparency=1,TextStrokeTransparency=1})
+tween(refs.subTitle,fade or 1,{TextTransparency=1,TextStrokeTransparency=1})
+tween(refs.hint,fade or 1,{TextTransparency=1,TextStrokeTransparency=1})
+tween(refs.band,fade or 1,{BackgroundTransparency=1})
 tween(refs.center,fade or 1,{BackgroundTransparency=1})
 end
 function UI.welcome()
@@ -1861,8 +1889,8 @@ end
 end)
 end
 function UI.reveal()
-if refs.center.BackgroundTransparency<0.2 then
-tween(refs.center,2.5,{BackgroundTransparency=0.2},Enum.EasingStyle.Sine)
+if refs.center.BackgroundTransparency<1 then
+tween(refs.center,2,{BackgroundTransparency=1},Enum.EasingStyle.Sine)
 end
 end
 function UI.version(text)
@@ -4074,7 +4102,7 @@ U.part(m,"PanelLow",V(3.6,2.6,0.15),faceCF*C(x,1.8,0),woodLight,"Wood",{CanColli
 U.part(m,"PanelTrim",V(3.8,0.12,0.2),faceCF*C(x,9.8,0),brass,"Metal",{CanCollide=false})
 end
 U.part(m,"Rail",V(S - 1,0.3,0.3),faceCF*C(0,3.7,-0.4),brass,"Metal")
-U.part(m,"Kick",V(S,0.8,0.12),faceCF*C(0,0.4,0),brass,"DiamondPlate",{CanCollide=false})
+U.part(m,"Kick",V(S - 0.3,0.8,0.12),faceCF*C(0,0.4,0),brass,"DiamondPlate",{CanCollide=false})
 end
 panelRow(L(0,0,half - 0.08)*CFrame.Angles(0,0,0))
 panelRow(L(-half+0.08,0,0)*CFrame.Angles(0,rad(-90),0))
@@ -4793,6 +4821,7 @@ local C=CFrame.new
 local rad=math.rad
 local LP=Palette.Lobby
 local HX,HZ,HH=50,40,28
+local wallCount=0
 local function decoratedWall(parent,a,b,inward,y0,y1,rng)
 local mid=(a+b)/2
 local delta=b - a
@@ -4806,10 +4835,12 @@ return base*C(x,y,sideSign*d)
 end
 U.part(parent,"Wall",V(len,h,1),F(0,h/2,0.5),LP.Wallpaper,"Fabric")
 if y0==0 then
+wallCount+=1
+local k=(wallCount%7)*0.015
 U.part(parent,"Wainscot",V(len,5.5,0.3),F(0,2.75,-0.1),LP.Wainscot,"Wood")
-U.part(parent,"ChairRail",V(len,0.45,0.6),F(0,5.6,-0.25),LP.Wainscot,"Wood")
-U.part(parent,"GoldLine",V(len,0.12,0.62),F(0,5.3,-0.26),LP.Trim,"Metal",{CanCollide=false})
-U.part(parent,"Skirting",V(len,0.7,0.45),F(0,0.35,-0.2),LP.WainscotSlat,"Wood")
+U.part(parent,"ChairRail",V(len,0.45+k,0.6),F(0,5.6+k/2,-0.25),LP.Wainscot,"Wood")
+U.part(parent,"GoldLine",V(len,0.12+k,0.62),F(0,5.3+k/2,-0.26),LP.Trim,"Metal",{CanCollide=false})
+U.part(parent,"Skirting",V(len,0.7+k,0.45),F(0,0.35+k/2,-0.2),LP.WainscotSlat,"Wood")
 local n=math.floor(len/1.6)
 for i=0,n - 1 do
 local x=-len/2+0.8+i*1.6
@@ -4943,8 +4974,8 @@ end
 if not fallen then
 m:SetAttribute("Flicker",true)
 else
-for _=1,14 do
-U.part(m,"Shard",V(rng:float(0.2,0.6),0.1,rng:float(0.2,0.8)),C(pos.X+rng:float(-7,7),0.06,pos.Z+rng:float(-7,7))*CFrame.Angles(0,rad(rng:float(0,360)),0),Color3.fromRGB(190,190,180),"Glass",{Transparency=0.3,CanCollide=false})
+for i=1,14 do
+U.part(m,"Shard",V(rng:float(0.2,0.6),0.1,rng:float(0.2,0.8)),C(pos.X+rng:float(-7,7),0.06+i*0.008,pos.Z+rng:float(-7,7))*CFrame.Angles(0,rad(rng:float(0,360)),0),Color3.fromRGB(190,190,180),"Glass",{Transparency=0.3,CanCollide=false})
 end
 end
 return m
@@ -5077,7 +5108,7 @@ U.part(deco,"Runner",size,C(center+V(0,0.06,0)),LP.Runner,"Carpet",{CanCollide=f
 local w=alongZ and size.X or size.Z
 local l=alongZ and size.Z or size.X
 for _,o in ipairs({-w/2+0.6,w/2 - 0.6})do
-local off=alongZ and V(o,0.13,0)or V(0,0.13,o)
+local off=alongZ and V(o,0.14,0)or V(0,0.14,o)
 local sz=alongZ and V(0.15,0.04,l - 1)or V(l - 1,0.04,0.15)
 U.part(deco,"GoldLine",sz,C(center+off),LP.RunnerLine,"Metal",{CanCollide=false,CastShadow=false})
 end
@@ -5086,12 +5117,12 @@ runner(V(0,0,8),V(10,0.12,64),true)
 runner(V(0,0,-31),V(46,0.12,10),false)
 for z=34,-18,-8 do
 for _,sgn in ipairs({-1,1})do
-U.part(deco,"Chevron",V(2.4,0.04,0.18),C(sgn*0.85,0.14,z)*CFrame.Angles(0,rad(sgn*-35),0),LP.RunnerLine,"Metal",{CanCollide=false,CastShadow=false})
+U.part(deco,"Chevron",V(2.4,0.04,0.18),C(sgn*0.85,0.14+(sgn+1)*0.012,z)*CFrame.Angles(0,rad(sgn*-35),0),LP.RunnerLine,"Metal",{CanCollide=false,CastShadow=false})
 end
 end
 for _,x in ipairs({-16,16})do
 for _,sgn in ipairs({-1,1})do
-U.part(deco,"Chevron",V(2.4,0.04,0.18),C(x+sgn*0.85,0.14,-30)*CFrame.Angles(0,rad(sgn*-35),0),LP.RunnerLine,"Metal",{CanCollide=false,CastShadow=false})
+U.part(deco,"Chevron",V(2.4,0.04,0.18),C(x+sgn*0.85,0.14+(sgn+1)*0.012,-30)*CFrame.Angles(0,rad(sgn*-35),0),LP.RunnerLine,"Metal",{CanCollide=false,CastShadow=false})
 end
 end
 U.part(structure,"Ceiling",V(2*HX+2,1,2*HZ+2),C(0,HH+4.5,0),LP.CeilingRecess,"Wood")
@@ -5241,9 +5272,9 @@ local closed=U.part(door,"ClosedSign",V(5,1.6,0.2),C(0,11.5,HZ - 1.4)*CFrame.Ang
 U.sign(closed,Enum.NormalId.Front,"GESCHLOSSEN SEIT 1987",Color3.fromRGB(110,10,10),Enum.Font.SpecialElite,{LightInfluence=1})
 luggageCart(deco,C(14,0,32)*CFrame.Angles(0,rad(20),0),rng)
 local gore=U.folder(deco,"Blut")
-Props.dragMark(gore,C(5,0.1,-6)*CFrame.Angles(0,rad(-28),0),rng,26)
+Props.dragMark(gore,C(14,0.02,-4)*CFrame.Angles(0,rad(-28),0),rng,20)
 Props.bloodPool(gore,C(10,0.1,-20),rng,1.2)
-Props.bloodPool(gore,C(-3,0.1,14),rng,0.7)
+Props.bloodPool(gore,C(-3,0.13,14),rng,0.7)
 Props.bloodPool(gore,C(-40,0.1,30),rng,0.9)
 Props.wallWriting(gore,C(HX - 0.5,8,-20)*CFrame.Angles(0,rad(90),0),"LAUF",V(7,3.5,0))
 Props.wallWriting(gore,C(-21,3,HZ - 0.5),"ES HÖRT DICH",V(8,2,0))
@@ -5981,9 +6012,9 @@ Shape="Cylinder",
 CanCollide=false,
 Reflectance=0.15,
 })
-for _=1,rng:int(2,4)do
+for i=1,rng:int(2,4)do
 local d=rng:float(0.8,1.6)*scale
-U.part(m,"Drop",V(0.05,d,d),at(cf,rng:float(-s,s)*0.7,0.03,rng:float(-s,s)*0.7)*CFrame.Angles(0,0,rad(90)),Palette.BloodDry,"SmoothPlastic",{
+U.part(m,"Drop",V(0.05,d,d),at(cf,rng:float(-s,s)*0.7,0.03+i*0.015,rng:float(-s,s)*0.7)*CFrame.Angles(0,0,rad(90)),Palette.BloodDry,"SmoothPlastic",{
 Shape="Cylinder",
 CanCollide=false,
 })
@@ -6007,8 +6038,8 @@ return p
 end
 function P.papers(parent,cf,rng)
 local m=U.model(parent,"Papiere")
-for _=1,rng:int(3,7)do
-U.part(m,"Paper",V(0.9,0.03,1.2),at(cf,rng:float(-2,2),0.03,rng:float(-2,2))*CFrame.Angles(0,rad(rng:float(0,360)),0),Palette.Paper,"SmoothPlastic",{CanCollide=false})
+for i=1,rng:int(3,7)do
+U.part(m,"Paper",V(0.9,0.03,1.2),at(cf,rng:float(-2,2),0.03+i*0.012,rng:float(-2,2))*CFrame.Angles(0,rad(rng:float(0,360)),0),Palette.Paper,"SmoothPlastic",{CanCollide=false})
 end
 return m
 end
@@ -6767,4 +6798,4 @@ end
 return Sounds
 ]===])
 
-print(string.format("ABWÄRTS installiert (Version 23.12. 16:00 #5cee98): %d Skripte angelegt, %d alte entfernt. Jetzt auf Play drücken!", count, removed))
+print(string.format("ABWÄRTS installiert (Version 23.12. 16:10 #b5f7d2): %d Skripte angelegt, %d alte entfernt. Jetzt auf Play drücken!", count, removed))

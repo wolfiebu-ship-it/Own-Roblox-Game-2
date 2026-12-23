@@ -16,6 +16,7 @@ local rad = math.rad
 local LP = Palette.Lobby
 
 local HX, HZ, HH = 50, 40, 28
+local wallCount = 0
 
 -- Wand mit Tapete, Holzvertäfelung und Messingleiste.
 -- a, b: Endpunkte auf Bodenhöhe; inward: Richtung in den Raum (Einheitsvektor)
@@ -33,11 +34,15 @@ local function decoratedWall(parent, a, b, inward, y0, y1, rng)
 	end
 	U.part(parent, "Wall", V(len, h, 1), F(0, h / 2, 0.5), LP.Wallpaper, "Fabric")
 	if y0 == 0 then
+		-- jede Wand minimal andere Höhe der Leisten: in den Ecken überlappen
+		-- sich sonst zwei gleich hohe Flächen und flackern
+		wallCount += 1
+		local k = (wallCount % 7) * 0.015
 		-- dunkle Holzvertäfelung mit senkrechten Leisten (wie in einem alten Grandhotel)
 		U.part(parent, "Wainscot", V(len, 5.5, 0.3), F(0, 2.75, -0.1), LP.Wainscot, "Wood")
-		U.part(parent, "ChairRail", V(len, 0.45, 0.6), F(0, 5.6, -0.25), LP.Wainscot, "Wood")
-		U.part(parent, "GoldLine", V(len, 0.12, 0.62), F(0, 5.3, -0.26), LP.Trim, "Metal", { CanCollide = false })
-		U.part(parent, "Skirting", V(len, 0.7, 0.45), F(0, 0.35, -0.2), LP.WainscotSlat, "Wood")
+		U.part(parent, "ChairRail", V(len, 0.45 + k, 0.6), F(0, 5.6 + k / 2, -0.25), LP.Wainscot, "Wood")
+		U.part(parent, "GoldLine", V(len, 0.12 + k, 0.62), F(0, 5.3 + k / 2, -0.26), LP.Trim, "Metal", { CanCollide = false })
+		U.part(parent, "Skirting", V(len, 0.7 + k, 0.45), F(0, 0.35 + k / 2, -0.2), LP.WainscotSlat, "Wood")
 		local n = math.floor(len / 1.6)
 		for i = 0, n - 1 do
 			local x = -len / 2 + 0.8 + i * 1.6
@@ -183,8 +188,8 @@ local function chandelier(parent, pos, rng, fallen)
 		m:SetAttribute("Flicker", true)
 	else
 		-- Scherben
-		for _ = 1, 14 do
-			U.part(m, "Shard", V(rng:float(0.2, 0.6), 0.1, rng:float(0.2, 0.8)), C(pos.X + rng:float(-7, 7), 0.06, pos.Z + rng:float(-7, 7)) * CFrame.Angles(0, rad(rng:float(0, 360)), 0), Color3.fromRGB(190, 190, 180), "Glass", { Transparency = 0.3, CanCollide = false })
+		for i = 1, 14 do
+			U.part(m, "Shard", V(rng:float(0.2, 0.6), 0.1, rng:float(0.2, 0.8)), C(pos.X + rng:float(-7, 7), 0.06 + i * 0.008, pos.Z + rng:float(-7, 7)) * CFrame.Angles(0, rad(rng:float(0, 360)), 0), Color3.fromRGB(190, 190, 180), "Glass", { Transparency = 0.3, CanCollide = false })
 		end
 	end
 	return m
@@ -330,7 +335,7 @@ function Lobby.build(parent, seed)
 		local w = alongZ and size.X or size.Z
 		local l = alongZ and size.Z or size.X
 		for _, o in ipairs({ -w / 2 + 0.6, w / 2 - 0.6 }) do
-			local off = alongZ and V(o, 0.13, 0) or V(0, 0.13, o)
+			local off = alongZ and V(o, 0.14, 0) or V(0, 0.14, o)
 			local sz = alongZ and V(0.15, 0.04, l - 1) or V(l - 1, 0.04, 0.15)
 			U.part(deco, "GoldLine", sz, C(center + off), LP.RunnerLine, "Metal", { CanCollide = false, CastShadow = false })
 		end
@@ -340,12 +345,12 @@ function Lobby.build(parent, seed)
 	-- Pfeile (Chevrons) zeigen zu den Aufzügen
 	for z = 34, -18, -8 do
 		for _, sgn in ipairs({ -1, 1 }) do
-			U.part(deco, "Chevron", V(2.4, 0.04, 0.18), C(sgn * 0.85, 0.14, z) * CFrame.Angles(0, rad(sgn * -35), 0), LP.RunnerLine, "Metal", { CanCollide = false, CastShadow = false })
+			U.part(deco, "Chevron", V(2.4, 0.04, 0.18), C(sgn * 0.85, 0.14 + (sgn + 1) * 0.012, z) * CFrame.Angles(0, rad(sgn * -35), 0), LP.RunnerLine, "Metal", { CanCollide = false, CastShadow = false })
 		end
 	end
 	for _, x in ipairs({ -16, 16 }) do
 		for _, sgn in ipairs({ -1, 1 }) do
-			U.part(deco, "Chevron", V(2.4, 0.04, 0.18), C(x + sgn * 0.85, 0.14, -30) * CFrame.Angles(0, rad(sgn * -35), 0), LP.RunnerLine, "Metal", { CanCollide = false, CastShadow = false })
+			U.part(deco, "Chevron", V(2.4, 0.04, 0.18), C(x + sgn * 0.85, 0.14 + (sgn + 1) * 0.012, -30) * CFrame.Angles(0, rad(sgn * -35), 0), LP.RunnerLine, "Metal", { CanCollide = false, CastShadow = false })
 		end
 	end
 
@@ -532,9 +537,10 @@ function Lobby.build(parent, seed)
 
 	-- Blutspuren: jemand wurde zu den Aufzügen geschleift ...
 	local gore = U.folder(deco, "Blut")
-	Props.dragMark(gore, C(5, 0.1, -6) * CFrame.Angles(0, rad(-28), 0), rng, 26)
+	-- Schleifspur neben dem Läufer (nicht darüber, sonst flackern Linien/Pfeile)
+	Props.dragMark(gore, C(14, 0.02, -4) * CFrame.Angles(0, rad(-28), 0), rng, 20)
 	Props.bloodPool(gore, C(10, 0.1, -20), rng, 1.2)
-	Props.bloodPool(gore, C(-3, 0.1, 14), rng, 0.7)
+	Props.bloodPool(gore, C(-3, 0.13, 14), rng, 0.7) -- liegt auf dem Läufer: klar darüber
 	Props.bloodPool(gore, C(-40, 0.1, 30), rng, 0.9)
 	Props.wallWriting(gore, C(HX - 0.5, 8, -20) * CFrame.Angles(0, rad(90), 0), "LAUF", V(7, 3.5, 0))
 	Props.wallWriting(gore, C(-21, 3, HZ - 0.5), "ES HÖRT DICH", V(8, 2, 0))

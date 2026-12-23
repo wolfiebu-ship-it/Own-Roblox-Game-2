@@ -393,9 +393,9 @@ function P.bloodPool(parent, cf, rng, scale)
 		CanCollide = false,
 		Reflectance = 0.15,
 	})
-	for _ = 1, rng:int(2, 4) do
+	for i = 1, rng:int(2, 4) do
 		local d = rng:float(0.8, 1.6) * scale
-		U.part(m, "Drop", V(0.05, d, d), at(cf, rng:float(-s, s) * 0.7, 0.03, rng:float(-s, s) * 0.7) * CFrame.Angles(0, 0, rad(90)), Palette.BloodDry, "SmoothPlastic", {
+		U.part(m, "Drop", V(0.05, d, d), at(cf, rng:float(-s, s) * 0.7, 0.03 + i * 0.015, rng:float(-s, s) * 0.7) * CFrame.Angles(0, 0, rad(90)), Palette.BloodDry, "SmoothPlastic", {
 			Shape = "Cylinder",
 			CanCollide = false,
 		})
@@ -424,8 +424,9 @@ end
 
 function P.papers(parent, cf, rng)
 	local m = U.model(parent, "Papiere")
-	for _ = 1, rng:int(3, 7) do
-		U.part(m, "Paper", V(0.9, 0.03, 1.2), at(cf, rng:float(-2, 2), 0.03, rng:float(-2, 2)) * CFrame.Angles(0, rad(rng:float(0, 360)), 0), Palette.Paper, "SmoothPlastic", { CanCollide = false })
+	for i = 1, rng:int(3, 7) do
+		-- jedes Blatt ein bisschen höher, damit sich überlappende nicht flackern
+		U.part(m, "Paper", V(0.9, 0.03, 1.2), at(cf, rng:float(-2, 2), 0.03 + i * 0.012, rng:float(-2, 2)) * CFrame.Angles(0, rad(rng:float(0, 360)), 0), Palette.Paper, "SmoothPlastic", { CanCollide = false })
 	end
 	return m
 end

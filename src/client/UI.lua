@@ -404,6 +404,32 @@ function UI.init()
 		TextTransparency = 1,
 	})
 
+	-- weicher dunkler Schatten nur hinter der Schrift (oben und unten ausgeblendet)
+	refs.band = new("Frame", {
+		Name = "Schatten",
+		Size = UDim2.new(1, 0, 0, 340),
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 0, 0.5, -20),
+		BackgroundColor3 = Color3.new(0, 0, 0),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ZIndex = 0,
+	}, center)
+	new("UIGradient", {
+		Rotation = 90,
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.3, 0.25),
+			NumberSequenceKeypoint.new(0.7, 0.25),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+	}, refs.band)
+	for _, l in ipairs({ refs.bigTitle, refs.subTitle, refs.hint }) do
+		l.TextStrokeColor3 = Color3.new(0, 0, 0)
+		l.TextStrokeTransparency = 1
+		l.ZIndex = 2
+	end
+
 	-- Blitz (Jumpscare, Treffer)
 	refs.flash = new("Frame", {
 		Name = "Flash",
@@ -510,6 +536,8 @@ function UI.init()
 		refs.subTitle.Position = UDim2.new(0.05, 0, 0.5, 8 * sc)
 		refs.hint.Size = UDim2.new(0.9, 0, 0, 26 * sc)
 		refs.hint.Position = UDim2.new(0.05, 0, 0.5, 56 * sc)
+		refs.band.Size = UDim2.new(1, 0, 0, 340 * sc)
+		refs.band.Position = UDim2.new(0, 0, 0.5, -20 * sc)
 	end
 	rescale()
 	local function hookCamera()
@@ -678,9 +706,10 @@ function UI.title(big, sub, hint, opts)
 		refs.center.BackgroundTransparency = opts.blackFrom or 0
 		tween(refs.center, opts.fadeIn or 0.6, { BackgroundTransparency = opts.blackTo or 0 })
 	end
-	tween(refs.bigTitle, 0.8, { TextTransparency = 0 })
-	tween(refs.subTitle, 1.2, { TextTransparency = 0 })
-	tween(refs.hint, 1.6, { TextTransparency = 0 })
+	tween(refs.bigTitle, 0.8, { TextTransparency = 0, TextStrokeTransparency = 0.35 })
+	tween(refs.subTitle, 1.2, { TextTransparency = 0, TextStrokeTransparency = 0.3 })
+	tween(refs.hint, 1.6, { TextTransparency = 0, TextStrokeTransparency = 0.4 })
+	tween(refs.band, 0.8, { BackgroundTransparency = 0 })
 	if opts.hold then
 		local token = {}
 		refs.titleToken = token
@@ -694,9 +723,10 @@ end
 
 function UI.clearTitle(fade)
 	refs.titleToken = nil
-	tween(refs.bigTitle, fade or 1, { TextTransparency = 1 })
-	tween(refs.subTitle, fade or 1, { TextTransparency = 1 })
-	tween(refs.hint, fade or 1, { TextTransparency = 1 })
+	tween(refs.bigTitle, fade or 1, { TextTransparency = 1, TextStrokeTransparency = 1 })
+	tween(refs.subTitle, fade or 1, { TextTransparency = 1, TextStrokeTransparency = 1 })
+	tween(refs.hint, fade or 1, { TextTransparency = 1, TextStrokeTransparency = 1 })
+	tween(refs.band, fade or 1, { BackgroundTransparency = 1 })
 	tween(refs.center, fade or 1, { BackgroundTransparency = 1 })
 end
 
@@ -725,9 +755,9 @@ end
 
 -- Figur ist geladen: Schwarz langsam aufziehen
 function UI.reveal()
-	-- nur ganz leicht aufhellen: die Schrift soll wirken, nicht der Hintergrund
-	if refs.center.BackgroundTransparency < 0.2 then
-		tween(refs.center, 2.5, { BackgroundTransparency = 0.2 }, Enum.EasingStyle.Sine)
+	-- Hintergrund ganz klar, die Schrift bleibt dank Umrandung und Schatten gut lesbar
+	if refs.center.BackgroundTransparency < 1 then
+		tween(refs.center, 2, { BackgroundTransparency = 1 }, Enum.EasingStyle.Sine)
 	end
 end
 

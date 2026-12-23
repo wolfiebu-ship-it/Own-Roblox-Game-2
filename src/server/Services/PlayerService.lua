@@ -138,6 +138,7 @@ local function setupLeaderstats(player)
 	escaped.Parent = ls
 	ls.Parent = player
 	if store then
+		task.spawn(function()
 		local ok, data = pcall(function()
 			return store:GetAsync("p_" .. player.UserId)
 		end)
@@ -145,6 +146,7 @@ local function setupLeaderstats(player)
 			depth.Value = data.depth or 0
 			escaped.Value = data.escaped or 0
 		end
+		end)
 	end
 end
 
@@ -198,9 +200,21 @@ function PlayerService.start()
 		end)
 		PlayerService.spawnAt(player, PlayerService.lobbySpawn)
 	end
-	Players.PlayerAdded:Connect(onPlayer)
+	local function safeOnPlayer(player)
+		local ok, err = pcall(onPlayer, player)
+		if not ok then
+			warn("[ABWÄRTS] Spieler-Start:", err)
+		end
+		-- Sicherheitsnetz: nach ein paar Sekunden ohne Figur trotzdem laden
+		task.delay(4, function()
+			if player.Parent and not player.Character then
+				pcall(PlayerService.spawnAt, player, PlayerService.lobbySpawn)
+			end
+		end)
+	end
+	Players.PlayerAdded:Connect(safeOnPlayer)
 	for _, p in ipairs(Players:GetPlayers()) do
-		task.spawn(onPlayer, p)
+		task.spawn(safeOnPlayer, p)
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		pendingSpawn[player] = nil

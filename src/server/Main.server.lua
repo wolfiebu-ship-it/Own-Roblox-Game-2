@@ -19,26 +19,52 @@ Lighting.ClockTime = 0
 Lighting.Brightness = 0
 Lighting.GlobalShadows = true
 
+-- Statusmeldung (im Kopier-Skript gibt es eine Bildschirm-Anzeige)
+local function status(msg, isError)
+	if isError then
+		warn("[ABWÄRTS] " .. msg)
+	else
+		print("[ABWÄRTS] " .. msg)
+	end
+	local report = _G.__ABWAERTS_REPORT
+	if report then
+		report(msg, isError)
+	end
+end
+
+-- Jeder Startschritt einzeln abgesichert: ein Fehler blockiert nicht den Rest
+local function step(name, fn)
+	local ok, err = pcall(fn)
+	if not ok then
+		status(name .. " fehlgeschlagen: " .. tostring(err), true)
+	end
+	return ok
+end
+
 -- Lobby holen oder bauen
 local lobby = workspace:FindFirstChild("Lobby")
 local cabs = {}
-if lobby then
-	for _, cab in ipairs(lobby:WaitForChild("Aufzüge"):GetChildren()) do
-		table.insert(cabs, cab)
+step("Lobby bauen", function()
+	if lobby then
+		for _, cab in ipairs(lobby:WaitForChild("Aufzüge"):GetChildren()) do
+			table.insert(cabs, cab)
+		end
+		table.sort(cabs, function(a, b)
+			return a.Name < b.Name
+		end)
+	else
+		lobby, cabs = Lobby.build(workspace, 1931)
 	end
-	table.sort(cabs, function(a, b)
-		return a.Name < b.Name
-	end)
-else
-	lobby, cabs = Lobby.build(workspace, 1931)
-end
-local spawn = lobby:FindFirstChild("LobbySpawn")
-if spawn then
-	PlayerService.lobbySpawn = spawn.CFrame + Vector3.new(0, 3.5, 0)
-end
+	local spawn = lobby:FindFirstChild("LobbySpawn")
+	if spawn then
+		PlayerService.lobbySpawn = spawn.CFrame + Vector3.new(0, 3.5, 0)
+	end
+end)
 
-PlayerService.start()
-RunManager.start()
-LobbyService.start(cabs, RunManager.startRun)
+step("Spieler-Dienst", PlayerService.start)
+step("Runden-Dienst", RunManager.start)
+task.spawn(step, "Aufzüge", function()
+	LobbyService.start(cabs, RunManager.startRun)
+end)
 
 print("[ABWÄRTS] Server bereit. Steig in den Aufzug ...")

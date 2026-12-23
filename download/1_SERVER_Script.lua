@@ -69,8 +69,11 @@ do
 		render()
 	end
 	lines[1] = "ABWÄRTS " .. side .. " startet ..."
-	game:GetService("ScriptContext").Error:Connect(function(message, trace)
-		__REPORT(tostring(message) .. "\n" .. tostring(trace):sub(1, 300), true)
+	_G.__ABWAERTS_REPORT = __REPORT
+	pcall(function()
+		game:GetService("ScriptContext").Error:Connect(function(message, trace)
+			__REPORT(tostring(message) .. "\n" .. tostring(trace):sub(1, 300), true)
+		end)
 	end)
 	render()
 end
@@ -3190,27 +3193,53 @@ Lighting.ClockTime = 0
 Lighting.Brightness = 0
 Lighting.GlobalShadows = true
 
+-- Statusmeldung (im Kopier-Skript gibt es eine Bildschirm-Anzeige)
+local function status(msg, isError)
+	if isError then
+		warn("[ABWÄRTS] " .. msg)
+	else
+		print("[ABWÄRTS] " .. msg)
+	end
+	local report = _G.__ABWAERTS_REPORT
+	if report then
+		report(msg, isError)
+	end
+end
+
+-- Jeder Startschritt einzeln abgesichert: ein Fehler blockiert nicht den Rest
+local function step(name, fn)
+	local ok, err = pcall(fn)
+	if not ok then
+		status(name .. " fehlgeschlagen: " .. tostring(err), true)
+	end
+	return ok
+end
+
 -- Lobby holen oder bauen
 local lobby = workspace:FindFirstChild("Lobby")
 local cabs = {}
-if lobby then
-	for _, cab in ipairs(lobby:WaitForChild("Aufzüge"):GetChildren()) do
-		table.insert(cabs, cab)
+step("Lobby bauen", function()
+	if lobby then
+		for _, cab in ipairs(lobby:WaitForChild("Aufzüge"):GetChildren()) do
+			table.insert(cabs, cab)
+		end
+		table.sort(cabs, function(a, b)
+			return a.Name < b.Name
+		end)
+	else
+		lobby, cabs = Lobby.build(workspace, 1931)
 	end
-	table.sort(cabs, function(a, b)
-		return a.Name < b.Name
-	end)
-else
-	lobby, cabs = Lobby.build(workspace, 1931)
-end
-local spawn = lobby:FindFirstChild("LobbySpawn")
-if spawn then
-	PlayerService.lobbySpawn = spawn.CFrame + Vector3.new(0, 3.5, 0)
-end
+	local spawn = lobby:FindFirstChild("LobbySpawn")
+	if spawn then
+		PlayerService.lobbySpawn = spawn.CFrame + Vector3.new(0, 3.5, 0)
+	end
+end)
 
-PlayerService.start()
-RunManager.start()
-LobbyService.start(cabs, RunManager.startRun)
+step("Spieler-Dienst", PlayerService.start)
+step("Runden-Dienst", RunManager.start)
+task.spawn(step, "Aufzüge", function()
+	LobbyService.start(cabs, RunManager.startRun)
+end)
 
 print("[ABWÄRTS] Server bereit. Steig in den Aufzug ...")
 end)
@@ -4373,6 +4402,7 @@ local function setupLeaderstats(player)
 	escaped.Parent = ls
 	ls.Parent = player
 	if store then
+		task.spawn(function()
 		local ok, data = pcall(function()
 			return store:GetAsync("p_" .. player.UserId)
 		end)
@@ -4380,6 +4410,7 @@ local function setupLeaderstats(player)
 			depth.Value = data.depth or 0
 			escaped.Value = data.escaped or 0
 		end
+		end)
 	end
 end
 
@@ -4433,9 +4464,21 @@ function PlayerService.start()
 		end)
 		PlayerService.spawnAt(player, PlayerService.lobbySpawn)
 	end
-	Players.PlayerAdded:Connect(onPlayer)
+	local function safeOnPlayer(player)
+		local ok, err = pcall(onPlayer, player)
+		if not ok then
+			warn("[ABWÄRTS] Spieler-Start:", err)
+		end
+		-- Sicherheitsnetz: nach ein paar Sekunden ohne Figur trotzdem laden
+		task.delay(4, function()
+			if player.Parent and not player.Character then
+				pcall(PlayerService.spawnAt, player, PlayerService.lobbySpawn)
+			end
+		end)
+	end
+	Players.PlayerAdded:Connect(safeOnPlayer)
 	for _, p in ipairs(Players:GetPlayers()) do
-		task.spawn(onPlayer, p)
+		task.spawn(safeOnPlayer, p)
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		pendingSpawn[player] = nil

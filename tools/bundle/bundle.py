@@ -91,8 +91,11 @@ do
 		render()
 	end
 	lines[1] = "ABWÄRTS " .. side .. " startet ..."
-	game:GetService("ScriptContext").Error:Connect(function(message, trace)
-		__REPORT(tostring(message) .. "\n" .. tostring(trace):sub(1, 300), true)
+	_G.__ABWAERTS_REPORT = __REPORT
+	pcall(function()
+		game:GetService("ScriptContext").Error:Connect(function(message, trace)
+			__REPORT(tostring(message) .. "\n" .. tostring(trace):sub(1, 300), true)
+		end)
 	end)
 	render()
 end

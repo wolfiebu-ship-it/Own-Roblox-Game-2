@@ -3179,7 +3179,10 @@ if RunService:IsServer() then
 		Remotes[name] = ev
 	end
 else
-	folder = ReplicatedStorage:WaitForChild("Remotes")
+	folder = ReplicatedStorage:WaitForChild("Remotes", 12)
+	if not folder then
+		error("Der SERVER-Code läuft nicht! Prüfe das Script in ServerScriptService: oben muss SERVER-Script stehen. Fehler siehst du unter Ansicht › Ausgabe.", 0)
+	end
 	for _, name in ipairs(NAMES) do
 		local ev = folder:WaitForChild(name, 15)
 		if not ev then

@@ -1,10 +1,10 @@
 -- ================================================================
 -- ABWÄRTS – Hotel Morgenrot  ·  CLIENT-LocalScript
--- Version: 23.12. 15:35 #064111
+-- Version: 23.12. 15:38 #d2fa19
 -- Gehört nach:  StarterPlayer › StarterPlayerScripts  ›  LocalScript
 -- Den GANZEN Text hineinkopieren (alten Inhalt vorher löschen).
 -- ================================================================
-local __BUILD = "23.12. 15:35 #064111"
+local __BUILD = "23.12. 15:38 #d2fa19"
 
 -- Fehleranzeige auf dem Bildschirm (damit man Probleme ohne Output-Fenster sieht)
 local __REPORT
@@ -4056,7 +4056,7 @@ function Controls.start()
 		-- frei zoombar (Mausrad / I und O): ganz nah = Ego-Sicht, weiter weg = Third Person
 		player.CameraMode = Enum.CameraMode.Classic
 		-- direkt nach dem Spawnen kurz etwas Abstand, damit man sich selbst sieht
-		player.CameraMinZoomDistance = os.clock() < Controls.zoomHoldUntil and 7 or 0.5
+		player.CameraMinZoomDistance = 0.5
 		player.CameraMaxZoomDistance = run and 12 or 16
 
 		-- Bewegung / Ausdauer
@@ -4237,15 +4237,32 @@ ReplicatedStorage:GetAttributeChangedSignal("AbwaertsBuild"):Connect(showVersion
 local firstSpawn = true
 local function onCharacter(char)
 	local hum = char:WaitForChild("Humanoid", 10)
+	local hrp = char:WaitForChild("HumanoidRootPart", 10)
 	local cam = workspace.CurrentCamera
 	cam.CameraType = Enum.CameraType.Custom
 	if hum then
 		cam.CameraSubject = hum
 	end
+	-- Kamera fest HINTER die Figur setzen, Blick in Laufrichtung.
+	-- (Roblox übernimmt danach genau diese Blickrichtung.)
+	if hrp then
+		for _ = 1, 4 do
+			task.wait()
+			if not hrp.Parent then
+				break
+			end
+			local look = hrp.CFrame.LookVector * Vector3.new(1, 0, 1)
+			if look.Magnitude < 0.1 then
+				look = Vector3.new(0, 0, -1)
+			end
+			look = look.Unit
+			local head = hrp.Position + Vector3.new(0, 2, 0)
+			cam.CFrame = CFrame.lookAt(head - look * 8 + Vector3.new(0, 2.2, 0), head + look * 6)
+		end
+	end
 	if firstSpawn then
 		firstSpawn = false
-		Controls.zoomHoldUntil = os.clock() + 0.4
-		task.wait(0.5)
+		task.wait(0.3)
 		UI.reveal()
 	end
 end

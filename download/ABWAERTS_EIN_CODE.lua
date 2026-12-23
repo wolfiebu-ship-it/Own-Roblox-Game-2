@@ -1,6 +1,6 @@
 -- ============================================================
 -- ABWÄRTS – Hotel Morgenrot  ·  INSTALLER (ein einziger Code)
--- Version: 23.12. 15:35 #d6b717
+-- Version: 23.12. 15:38 #b3fe42
 --
 -- 1. Studio: Spiel STOPPEN (nicht im Play-Modus!)
 -- 2. Ansicht › Befehlsleiste (View › Command Bar)
@@ -63,7 +63,7 @@ local function add(containerName, path, name, className, source)
 end
 
 -- Einstellungen
-RS:SetAttribute("AbwaertsBuild", "23.12. 15:35 #d6b717")
+RS:SetAttribute("AbwaertsBuild", "23.12. 15:38 #b3fe42")
 local Players = game:GetService("Players")
 Players.CharacterAutoLoads = false
 Players.RespawnTime = 3
@@ -623,7 +623,7 @@ ensureLamp()
 local hum=humanoid()
 local run=inRun()
 player.CameraMode=Enum.CameraMode.Classic
-player.CameraMinZoomDistance=os.clock()<Controls.zoomHoldUntil and 7 or 0.5
+player.CameraMinZoomDistance=0.5
 player.CameraMaxZoomDistance=run and 12 or 16
 local moving=hum and hum.MoveDirection.Magnitude>0.1
 local sprinting=run and wantSprint and moving and not exhausted and not crouching and stamina>0
@@ -770,15 +770,30 @@ ReplicatedStorage:GetAttributeChangedSignal("AbwaertsBuild"):Connect(showVersion
 local firstSpawn=true
 local function onCharacter(char)
 local hum=char:WaitForChild("Humanoid",10)
+local hrp=char:WaitForChild("HumanoidRootPart",10)
 local cam=workspace.CurrentCamera
 cam.CameraType=Enum.CameraType.Custom
 if hum then
 cam.CameraSubject=hum
 end
+if hrp then
+for _=1,4 do
+task.wait()
+if not hrp.Parent then
+break
+end
+local look=hrp.CFrame.LookVector*Vector3.new(1,0,1)
+if look.Magnitude<0.1 then
+look=Vector3.new(0,0,-1)
+end
+look=look.Unit
+local head=hrp.Position+Vector3.new(0,2,0)
+cam.CFrame=CFrame.lookAt(head - look*8+Vector3.new(0,2.2,0),head+look*6)
+end
+end
 if firstSpawn then
 firstSpawn=false
-Controls.zoomHoldUntil=os.clock()+0.4
-task.wait(0.5)
+task.wait(0.3)
 UI.reveal()
 end
 end
@@ -6661,4 +6676,4 @@ end
 return Sounds
 ]===])
 
-print(string.format("ABWÄRTS installiert (Version 23.12. 15:35 #d6b717): %d Skripte angelegt, %d alte entfernt. Jetzt auf Play drücken!", count, removed))
+print(string.format("ABWÄRTS installiert (Version 23.12. 15:38 #b3fe42): %d Skripte angelegt, %d alte entfernt. Jetzt auf Play drücken!", count, removed))

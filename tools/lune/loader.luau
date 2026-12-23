@@ -7,6 +7,7 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 
 local Loader = {}
+Loader.extra = {} -- zusätzliche Globals (z. B. game) für Tests
 
 local cache = {}
 local nodeMeta = {}
@@ -64,9 +65,15 @@ local function requireNode(node)
 	end
 	local file = resolveFile(path)
 	local source = fs.readFile(file)
+	if Loader.transform then
+		source = Loader.transform(source)
+	end
 	-- Lune übernimmt nur echte Felder der Umgebung, daher alles direkt eintragen
 	local env = {}
 	for k, v in pairs(globals) do
+		env[k] = v
+	end
+	for k, v in pairs(Loader.extra) do
 		env[k] = v
 	end
 	env.script = makeNode(string.gsub(file, "%.luau?$", ""))
@@ -82,4 +89,5 @@ function Loader.require(path)
 end
 
 Loader.roblox = roblox
+Loader.node = makeNode
 return Loader

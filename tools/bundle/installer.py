@@ -80,6 +80,7 @@ local function add(containerName, path, name, className, source)
 end
 
 -- Einstellungen
+RS:SetAttribute("AbwaertsBuild", "{ver}")
 local Players = game:GetService("Players")
 Players.CharacterAutoLoads = false
 Players.RespawnTime = 3

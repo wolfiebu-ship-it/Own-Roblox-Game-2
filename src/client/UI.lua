@@ -307,6 +307,15 @@ function UI.init()
 	label(note, { Size = UDim2.new(1, -40, 0, 22), Position = UDim2.new(0, 20, 1, -36), TextColor3 = Color3.fromRGB(90, 70, 50), Text = "[E] oder Klick zum Schließen" })
 	refs.note = note
 
+	refs.version = label(gui, {
+		Size = UDim2.fromOffset(240, 16),
+		Position = UDim2.new(1, -250, 1, -20),
+		TextXAlignment = Enum.TextXAlignment.Right,
+		TextColor3 = Color3.fromRGB(120, 100, 90),
+		TextTransparency = 0.3,
+		Font = Enum.Font.SourceSans,
+	})
+
 	-- Puls / Herz (unten links über den Balken)
 	local heartFrame = new("Frame", {
 		Name = "Puls",
@@ -604,8 +613,7 @@ function UI.welcome()
 	UI.title(Config.GameTitle, Config.HotelName .. "  ·  SEIT 1987 GESCHLOSSEN", "Geht zusammen in einen Aufzug (bis zu " .. Config.MaxParty .. " Spieler). Er fährt nur nach unten ...", {
 		black = true,
 		blackFrom = 0,
-		blackTo = 0.45,
-		fadeIn = 4,
+		blackTo = 0, -- bleibt schwarz, bis deine Figur da ist (UI.reveal)
 		hold = 11,
 		subFont = Enum.Font.Antique,
 		subColor = Color3.fromRGB(220, 175, 100),
@@ -619,6 +627,18 @@ function UI.welcome()
 			task.wait(0.08)
 		end
 	end)
+end
+
+-- Figur ist geladen: Schwarz langsam aufziehen
+function UI.reveal()
+	if refs.center.BackgroundTransparency < 0.45 then
+		tween(refs.center, 2.5, { BackgroundTransparency = 0.45 }, Enum.EasingStyle.Sine)
+	end
+end
+
+-- kleine Versionsanzeige unten rechts (damit man sieht, ob das Update drin ist)
+function UI.version(text)
+	refs.version.Text = text and ("Version " .. text) or ""
 end
 
 -- Puls-Anzeige (unten links): sichtbar, wenn ein Monster in der Nähe ist

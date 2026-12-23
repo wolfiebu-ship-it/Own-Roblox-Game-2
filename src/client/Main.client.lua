@@ -23,6 +23,36 @@ Atmosphere.start(UI, Controls)
 MonsterAnimator.start()
 UI.setHUDVisible(false)
 UI.welcome()
+
+-- Version anzeigen
+local function showVersion()
+	UI.version(ReplicatedStorage:GetAttribute("AbwaertsBuild"))
+end
+showVersion()
+ReplicatedStorage:GetAttributeChangedSignal("AbwaertsBuild"):Connect(showVersion)
+
+-- Kamera sauber an die eigene Figur hängen (kein seltsames Bild beim Laden)
+local firstSpawn = true
+local function onCharacter(char)
+	local hum = char:WaitForChild("Humanoid", 10)
+	local cam = workspace.CurrentCamera
+	cam.CameraType = Enum.CameraType.Custom
+	if hum then
+		cam.CameraSubject = hum
+	end
+	if firstSpawn then
+		firstSpawn = false
+		Controls.zoomHoldUntil = os.clock() + 0.4
+		task.wait(0.5)
+		UI.reveal()
+	end
+end
+player.CharacterAdded:Connect(function(char)
+	task.spawn(onCharacter, char)
+end)
+if player.Character then
+	task.spawn(onCharacter, player.Character)
+end
 -- Start in der Lobby: Lobby-Stimmung und Sound sofort an
 if (player:GetAttribute("Phase") or "Lobby") == "Lobby" then
 	Atmosphere.setPhase("Lobby", {})

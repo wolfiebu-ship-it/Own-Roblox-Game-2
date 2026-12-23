@@ -26,6 +26,48 @@ local Floor = Loader.require("src/shared/Build/Floor")
 local Monsters = Loader.require("src/shared/Build/Monsters")
 local Elevator = Loader.require("src/shared/Build/Elevator")
 local U = Loader.require("src/shared/Build/Util")
+local Anim = Loader.require("src/client/MonsterAnimator")
+
+-- Gelenk-Pose auf die Teile anwenden (wie Roblox es im Spiel macht)
+local function poseModel(model, phase, w, t)
+	local transforms = {}
+	Anim.write = function(j, cf)
+		transforms[j] = cf
+	end
+	local welds = {}
+	for _, d in model:GetDescendants() do
+		if d:IsA("WeldConstraint") and d.Part0 and d.Part1 then
+			welds[d.Part1] = { d.Part0, d.Part0.CFrame:ToObjectSpace(d.Part1.CFrame) }
+		end
+	end
+	Anim.pose(model, phase, w, t)
+	local motors = {}
+	for _, d in model:GetDescendants() do
+		if d:IsA("Motor6D") then
+			motors[d.Part1] = d
+		end
+	end
+	local done = {}
+	local function resolve(part)
+		if done[part] then
+			return
+		end
+		done[part] = true
+		local m = motors[part]
+		if m then
+			resolve(m.Part0)
+			part.CFrame = m.Part0.CFrame * m.C0 * (transforms[m] or roblox.CFrame.new()) * m.C1:Inverse()
+		elseif welds[part] then
+			resolve(welds[part][1])
+			part.CFrame = welds[part][1].CFrame * welds[part][2]
+		end
+	end
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			resolve(d)
+		end
+	end
+end
 
 ---------------------------------------------------------------------------
 -- Export
@@ -291,6 +333,30 @@ do
 		camera = cam(V(3, 7, -34), V(3, 5, 0), 55),
 		ambient = 0.004,
 		exposure = 0.7,
+	})
+	holder:Destroy()
+end
+
+-- Lauf-Posen (Skelett-Animation)
+do
+	local holder = U.model(ws, "WalkScene")
+	U.part(holder, "Ground", V(80, 1, 40), C(0, -0.5, 0), roblox.Color3.fromRGB(24, 22, 22), "Concrete")
+	U.part(holder, "BackWall", V(80, 30, 1), C(0, 15, 12), roblox.Color3.fromRGB(30, 22, 22), "Concrete")
+	local b1 = Monsters.Bleiche(holder, C(-13, Config.Monsters.Bleiche.HipHeight, 0) * A(0, rad(70), 0))
+	poseModel(b1, 0.3, 1, 1.0)
+	local b2 = Monsters.Bleiche(holder, C(-3, Config.Monsters.Bleiche.HipHeight, 2) * A(0, rad(-20), 0))
+	poseModel(b2, 2.0, 1, 2.0)
+	local l1 = Monsters.Lauscher(holder, C(10, Config.Monsters.Lauscher.HipHeight, -1) * A(0, rad(-40), 0))
+	poseModel(l1, 0.2, 1, 0.5)
+	for k, x in { -13, -3, 10 } do
+		local spot = U.part(holder, "Spot" .. k, V(0.5, 0.5, 0.5), C(x, 20, -12) * A(rad(-130), 0, 0), roblox.Color3.fromRGB(0, 0, 0), "SmoothPlastic", { Transparency = 1 })
+		U.spotLight(spot, roblox.Color3.fromRGB(255, 225, 200), 4, 40, 34, roblox.Enum.NormalId.Front)
+	end
+	writeScene("monsters_walk", { holder }, {
+		title = "Laufanimation",
+		camera = cam(V(-1, 7, -30), V(-1, 4.5, 0), 55),
+		ambient = 0.006,
+		exposure = 0.75,
 	})
 	holder:Destroy()
 end

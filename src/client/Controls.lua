@@ -24,6 +24,7 @@ local bobT = 0
 Controls.locked = false -- z. B. während eines Jumpscares
 Controls.shake = 0 -- zusätzliche Kamera-Erschütterung (0..1)
 Controls.kick = 0 -- kurzer Stoß (z. B. Herzschlag)
+Controls.zoomHoldUntil = 0
 
 local lampPart, lampLight
 
@@ -128,7 +129,8 @@ function Controls.start()
 		-- Kamera-Modus
 		-- frei zoombar (Mausrad / I und O): ganz nah = Ego-Sicht, weiter weg = Third Person
 		player.CameraMode = Enum.CameraMode.Classic
-		player.CameraMinZoomDistance = 0.5
+		-- direkt nach dem Spawnen kurz etwas Abstand, damit man sich selbst sieht
+		player.CameraMinZoomDistance = os.clock() < Controls.zoomHoldUntil and 8 or 0.5
 		player.CameraMaxZoomDistance = run and 12 or 16
 
 		-- Bewegung / Ausdauer

@@ -110,9 +110,9 @@ Palette.Themes = {
 
 -- Monster
 Palette.Monsters = {
-	BleicheSkin = rgb(208, 202, 188),
-	BleicheShadow = rgb(150, 144, 132),
-	BleicheVein = rgb(96, 70, 80),
+	BleicheSkin = rgb(132, 128, 116),
+	BleicheShadow = rgb(70, 64, 60),
+	BleicheVein = rgb(60, 22, 38),
 	PuppePorcelain = rgb(232, 226, 214),
 	PuppeCrack = rgb(30, 26, 26),
 	PuppeJoint = rgb(160, 150, 136),
